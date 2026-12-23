@@ -1,0 +1,36 @@
+/* public/viewer/styles/print.css */
+@import './print-drawer.css';
+@import './print-controls.css';
+@import './print-share-modal.css';
+
+#print-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 6;
+}
+
+#print-frame {
+  border: 3px dashed #e11d48;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.32);
+  position: relative;
+  transition:
+    width 0.2s ease,
+    height 0.2s ease;
+}
+
+#main .maplibregl-ctrl-top-right {
+  transition:
+    top 0.2s ease,
+    right 0.2s ease;
+}
+
+@media (max-width: 640px) {
+  #main .maplibregl-ctrl-top-right {
+    transform: scale(0.88);
+    transform-origin: top right;
+  }
+}

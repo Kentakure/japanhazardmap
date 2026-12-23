@@ -1,0 +1,69 @@
+/* public/viewer/styles/print-manual-box.css */
+
+.print-manual-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.print-manual-box summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: #0369a1;
+}
+
+.print-manual-box .dl-share-note {
+  color: #475569;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.print-manual-box .dl-manual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.print-manual-box .dl-manual-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #334155;
+}
+
+.print-manual-box .dl-manual-grid input,
+.print-manual-box .dl-manual-grid select {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+}
+
+.dl-manual-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dl-manual-preview {
+  width: 100%;
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.dl-manual-preview:hover {
+  background: #0369a1;
+}

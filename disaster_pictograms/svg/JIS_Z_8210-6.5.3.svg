@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g transform="translate(6.5, 6.5) scale(0.56373)">
+    <g id="white-outline">
+      <path d="M 17 16 L 187 16 L 187 136 L 163.5 140 L 135.5 140 L 134.5 139 L 123.5 138 L 107.5 133 Q 95.5 128.5 88 119.5 L 82 107.5 L 82 94.5 Q 84.8 84.8 92.5 80 L 103.5 76 L 113.5 76 Q 125 78.5 132.5 85 L 132 83.5 Q 127.2 70.8 117.5 63 Q 110 56.5 99.5 53 L 84.5 50 L 72.5 50 L 51.5 54 L 17 68 L 17 16 Z " fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.87" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="4" />
+      <path d="M 0 0 L 204 0 L 204 204 L 0 204 L 0 0 Z M 17 16 L 17 68 L 52 54 L 73 50 L 85 50 L 100 53 Q 110 57 118 63 Q 127 71 132 84 L 133 85 Q 125 78 114 76 L 104 76 L 93 80 Q 85 85 82 95 L 82 108 L 88 120 Q 95 129 108 133 L 124 138 L 135 139 L 136 140 L 164 140 L 187 136 L 187 16 L 17 16 Z " fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.87" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="4" />
+    </g>
+    <g id="pictogram">
+      <path fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1" d="M 17 16 L 187 16 L 187 136 L 163.5 140 L 135.5 140 L 134.5 139 L 123.5 138 L 107.5 133 Q 95.5 128.5 88 119.5 L 82 107.5 L 82 94.5 Q 84.8 84.8 92.5 80 L 103.5 76 L 113.5 76 Q 125 78.5 132.5 85 L 132 83.5 Q 127.2 70.8 117.5 63 Q 110 56.5 99.5 53 L 84.5 50 L 72.5 50 L 51.5 54 L 17 68 L 17 16 Z " />
+      <path fill="#000000" stroke="#000000" stroke-width="1" d="M 0 0 L 204 0 L 204 204 L 0 204 L 0 0 Z M 17 16 L 17 68 L 52 54 L 73 50 L 85 50 L 100 53 Q 110 57 118 63 Q 127 71 132 84 L 133 85 Q 125 78 114 76 L 104 76 L 93 80 Q 85 85 82 95 L 82 108 L 88 120 Q 95 129 108 133 L 124 138 L 135 139 L 136 140 L 164 140 L 187 136 L 187 16 L 17 16 Z " />
+    </g>
+  </g>
+</svg>

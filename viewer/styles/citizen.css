@@ -1,0 +1,137 @@
+/* public/viewer/styles/citizen.css */
+@import './citizen-popup.css';
+@import './citizen-drawer.css';
+@import './citizen-topbar-responsive.css';
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+  overflow: hidden;
+}
+
+#topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  background: #1e293b;
+  color: #f8fafc;
+  z-index: 20;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  max-height: 80vh;
+  overflow-y: auto;
+  transition:
+    max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.28s ease,
+    opacity 0.22s ease;
+}
+
+#topbar.collapsed {
+  max-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#topbar h1 {
+  font-size: 15px;
+  margin: 0 6px 0 0;
+  white-space: nowrap;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.control-group label {
+  font-size: 12px;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+select,
+button {
+  font-size: 13px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid #475569;
+}
+
+select {
+  background: #ffffff;
+  color: #0f172a;
+  min-width: 135px;
+}
+
+.topbar-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+button#btn-nearby {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0369a1;
+  cursor: pointer;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+button#btn-nearby:hover {
+  background: #0369a1;
+}
+
+button#btn-nearby:disabled {
+  background: #64748b;
+  cursor: wait;
+}
+
+a.topbar-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 4px;
+  text-decoration: none;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+a.topbar-action-btn:hover {
+  text-decoration: none;
+}
+
+a.btn-dl-quick {
+  background: #10b981;
+  border: 1px solid #059669;
+}
+
+a.btn-dl-quick:hover {
+  background: #059669;
+}
+
+a.btn-print-output {
+  background: #f97316;
+  border: 1px solid #ea580c;
+}
+
+a.btn-print-output:hover {
+  background: #ea580c;
+}

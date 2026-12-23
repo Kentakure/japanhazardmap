@@ -1,0 +1,142 @@
+/* public/viewer/styles/print-controls.css */
+@import './print-export.css';
+
+.print-section {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.print-section-title {
+  font-size: 12px;
+  font-weight: bold;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.paper-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.paper-option {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 5px 8px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.paper-option:has(input:checked) {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  font-weight: bold;
+}
+
+.print-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+}
+
+.print-row input[type='number'],
+.print-row select {
+  width: 130px;
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+@container print-drawer (max-width: 270px) {
+  .paper-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .print-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .print-row input[type='number'],
+  .print-row select {
+    width: 100%;
+  }
+}
+
+.print-sub-btn {
+  width: 100%;
+  background: #0284c7;
+  color: #ffffff;
+  border: 1px solid #0369a1;
+  border-radius: 4px;
+  padding: 5px 8px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+
+.print-sub-btn:hover {
+  background: #0369a1;
+}
+
+.print-sub-btn:disabled {
+  background: #64748b;
+  cursor: wait;
+}
+
+.print-layer-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 8px;
+  margin: 4px 0;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.print-layer-choice:has(input:checked) {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.print-layer-choice input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+}
+
+#btn-export {
+  width: 100%;
+  background: #e11d48;
+  color: #ffffff;
+  border: 1px solid #be123c;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#btn-export:hover {
+  background: #be123c;
+}
+
+#btn-export:disabled {
+  background: #94a3b8;
+  border-color: #64748b;
+  cursor: wait;
+}

@@ -1,0 +1,126 @@
+/* public/viewer/styles/dl-share.css */
+@import './dl-manual-box.css';
+
+.dl-inapp-warning {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid #f59e0b;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #fef3c7;
+  line-height: 1.55;
+}
+
+.dl-share-box {
+  margin-top: 14px;
+  padding: 12px;
+  background: #0f172a;
+  border: 1px solid #0284c7;
+  border-radius: 10px;
+}
+
+.dl-share-box.hidden {
+  display: none;
+}
+
+.dl-share-title {
+  font-size: 12.5px;
+  font-weight: bold;
+  color: #38bdf8;
+  margin-bottom: 8px;
+}
+
+.dl-qr-center-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #1e293b;
+}
+
+.dl-qr-card {
+  background: #ffffff;
+  padding: 6px;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+#dl-share-qr-img {
+  display: block;
+  width: 156px;
+  height: 156px;
+}
+
+.dl-qr-caption {
+  margin: 8px 0;
+  font-size: 11.5px;
+  color: #cbd5e1;
+  text-align: center;
+}
+
+#btn-save-qr-png {
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #64748b;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#btn-save-qr-png:hover {
+  background: #475569;
+}
+
+.dl-share-controls {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dl-share-controls select {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  padding: 6px 8px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#btn-copy-share-url {
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#btn-copy-share-url:hover {
+  background: #0369a1;
+}
+
+#share-url-preview {
+  width: 100%;
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: monospace;
+  font-size: 11px;
+}
+
+.dl-share-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #94a3b8;
+  line-height: 1.45;
+}

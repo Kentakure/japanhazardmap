@@ -1,0 +1,70 @@
+/* public/viewer/styles/print-drawer-tabs.css */
+
+/* レイヤー選択タブ上部フロート折り畳みヘッダー */
+.layers-floating-fold {
+  position: sticky;
+  top: -8px;
+  z-index: 8;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.layers-floating-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: bold;
+  color: #0f172a;
+  cursor: pointer;
+  list-style: none;
+}
+
+.layers-floating-summary::-webkit-details-marker {
+  display: none;
+}
+
+.layers-floating-summary::before {
+  content: '▶ ';
+  font-size: 10px;
+  color: #0284c7;
+}
+
+.layers-floating-fold[open] > .layers-floating-summary::before {
+  content: '▼ ';
+}
+
+.layers-fold-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.layers-floating-body {
+  padding: 6px 8px 8px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.layers-floating-body #status-text {
+  padding: 0 0 6px;
+  font-size: 11.5px;
+}
+
+.layers-target-heading {
+  font-size: 12px;
+  font-weight: bold;
+  color: #334155;
+  margin-top: 2px;
+}
+
+#layer-drawer.tab-layers-active .drawer-header-actions #btn-drawer-check-all,
+#layer-drawer.tab-layers-active .drawer-header-actions #btn-drawer-uncheck-all {
+  display: none;
+}

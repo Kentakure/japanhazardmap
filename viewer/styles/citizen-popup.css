@@ -1,0 +1,124 @@
+/* public/viewer/citizen-popup.css */
+
+/* スマホ縦画面調整 */
+@media (max-width: 640px) {
+  #layer-drawer {
+    max-height: 45vh;
+    max-height: 45dvh;
+  }
+}
+
+/* ポップアップテーブル & スクロールバー強制表示 */
+.maplibregl-popup {
+  z-index: 12;
+}
+
+.maplibregl-popup-content {
+  max-height: 42vh;
+  max-height: 42dvh;
+  max-width: min(88vw, 380px);
+  overflow-y: auto;
+  overflow-x: auto;
+  padding: 10px 12px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
+
+.maplibregl-popup-content::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.maplibregl-popup-content::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 3px;
+}
+
+.popup-table {
+  border-collapse: collapse;
+  font-size: 11.5px;
+  width: 100%;
+  table-layout: auto;
+}
+
+.popup-table th,
+.popup-table td {
+  border: 1px solid #ccc;
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+.popup-table th {
+  background: #f3f4f6;
+  white-space: normal;
+  max-width: 140px;
+}
+
+.popup-layer-title {
+  font-weight: bold;
+  font-size: 13px;
+  margin: 6px 0 4px;
+  color: #1f2937;
+}
+
+.layer-item-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 5px 0;
+}
+
+.layer-item-row .layer-item {
+  margin: 0;
+  flex: 1;
+}
+
+.layer-repo-link {
+  flex-shrink: 0;
+  font-size: 10px;
+  color: #0369a1;
+  background: #e0f2fe;
+  border: 1px solid #bae6fd;
+  border-radius: 3px;
+  padding: 1px 5px;
+  text-decoration: none;
+  margin-top: 1px;
+}
+
+.layer-repo-link:hover {
+  background: #bae6fd;
+  text-decoration: underline;
+}
+
+.drawer-repo-footer {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 11px;
+  color: #475569;
+}
+
+.drawer-repo-footer-title {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.drawer-repo-footer-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.drawer-repo-footer-list a {
+  color: #0284c7;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.drawer-repo-footer-list a:hover {
+  text-decoration: underline;
+}

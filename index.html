@@ -1,0 +1,197 @@
+<!-- public/index.html -->
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NCJVNZMG"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>Japan Hazard Map - コンビニ印刷対応ハザードマップ</title>
+    <meta
+      name="description"
+      content="全国1,892市区町村のハザードレイヤーと小地域境界を重ね合わせてA3/A4/B5実寸PDF・高精細PNG/JPEGで保存できるコンビニ印刷対応防災マップ"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Japan Hazard Map" />
+    <meta property="og:title" content="Japan Hazard Map - コンビニ印刷対応ハザードマップ" />
+    <meta
+      property="og:description"
+      content="全国1,892市区町村のハザードレイヤーと小地域境界を重ね合わせてA3/A4/B5実寸PDF・高精細PNG/JPEGで保存できるコンビニ印刷対応防災マップ"
+    />
+    <meta property="og:url" content="https://japanhazardmap.github.io/" />
+    <meta property="og:image" content="https://japanhazardmap.github.io/app-icons/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/app-icons/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/app-icons/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/app-icons/favicon-48x48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/app-icons/site.webmanifest" />
+    <meta name="msapplication-config" content="/browserconfig.xml" />
+    <meta name="theme-color" content="#1e293b" />
+    <link rel="stylesheet" href="/viewer/vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="/viewer/styles/citizen.css" />
+    <link rel="stylesheet" href="/viewer/styles/print.css" />
+  </head>
+  <body>
+    <header id="topbar">
+      <h1>Japan Hazard Map</h1>
+      <div class="control-group">
+        <label for="pref-select">都道府県</label>
+        <select id="pref-select">
+          <option value="">都道府県を選択</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="muni-select">市区町村</label>
+        <select id="muni-select" disabled>
+          <option value="">先に都道府県を選択</option>
+        </select>
+      </div>
+      <div class="topbar-action-group">
+        <button id="btn-nearby" type="button">📍 現在地周辺（半径500m）を表示</button>
+        <a href="/dl/" class="topbar-action-btn btn-dl-quick">💾 現在地PDF即保存</a>
+        <a href="/print/" class="topbar-action-btn btn-print-output">🏪 コンビニ印刷用出力</a>
+      </div>
+      <div class="topbar-right">
+        <a href="/MSAB-PD/" class="topbar-nav-link"
+          >MSAB-PD (Municipal and Small Area Boundary Polygon Data)</a
+        >
+        <a href="/layers/" class="topbar-nav-link">全レイヤー切替</a>
+        <a href="/none/" class="topbar-nav-link">シンプル地図</a>
+        <button id="btn-topbar-close" type="button" title="上部メニューを格納">
+          ▲ メニューを隠す
+        </button>
+      </div>
+    </header>
+    <main id="main">
+      <div id="map"></div>
+      <div id="print-overlay">
+        <div id="print-frame"></div>
+      </div>
+
+      <button id="btn-topbar-open" class="hidden" type="button" title="上部メニューを再表示">
+        ▼ メニュー表示
+      </button>
+      <button id="btn-drawer-open" class="hidden" type="button" title="印刷設定パネルを開く">
+        <span class="drawer-open-main">☰ 印刷・レイヤー</span>
+        <span class="drawer-open-sub">設定を開く</span>
+      </button>
+
+      <aside id="layer-drawer">
+        <div class="drawer-header">
+          <h2 id="drawer-title">印刷枠・出力設定</h2>
+          <button id="btn-drawer-close" type="button" title="パネルを左へ格納">◀ 折り畳む</button>
+        </div>
+
+        <div class="drawer-tabs" role="tablist">
+          <button
+            type="button"
+            class="drawer-tab-btn active"
+            data-tab="print"
+            role="tab"
+            aria-selected="true"
+          >
+            🖨️ 用紙・出力設定
+          </button>
+          <button
+            type="button"
+            class="drawer-tab-btn"
+            data-tab="layers"
+            role="tab"
+            aria-selected="false"
+          >
+            🗂️ レイヤー選択 <span id="tab-layers-badge" class="tab-badge">0</span>
+          </button>
+        </div>
+
+        <div id="status-text">
+          最小ズームレベルは 11 に制限されています。赤枠内の範囲を指定倍率で保存できます。
+        </div>
+
+        <div id="tab-panel-print" class="drawer-tab-panel active">
+          <div class="print-section">
+            <div class="print-section-title">用紙サイズ・向き（6種類）</div>
+            <div class="paper-grid">
+              <label class="paper-option"
+                ><input type="radio" name="paper" value="A3_P" checked />A3 縦長</label
+              >
+              <label class="paper-option"
+                ><input type="radio" name="paper" value="A3_L" />A3 横長</label
+              >
+              <label class="paper-option"
+                ><input type="radio" name="paper" value="A4_P" />A4 縦長</label
+              >
+              <label class="paper-option"
+                ><input type="radio" name="paper" value="A4_L" />A4 横長</label
+              >
+              <label class="paper-option"
+                ><input type="radio" name="paper" value="B5_P" />B5 縦長</label
+              >
+              <label class="paper-option"
+                ><input type="radio" name="paper" value="B5_L" />B5 横長</label
+              >
+            </div>
+          </div>
+
+          <div class="print-section">
+            <div class="print-row">
+              <label for="scale-input">出力解像度倍率（0.5〜4.0倍）</label>
+              <input id="scale-input" type="number" min="0.5" max="4" step="0.25" value="1.5" />
+            </div>
+            <div class="print-row">
+              <label for="format-select">保存形式</label>
+              <select id="format-select">
+                <option value="pdf" selected>PDF（コンビニ複合機印刷推奨）</option>
+                <option value="png">PNG（高精細画像）</option>
+                <option value="jpeg">JPEG（軽量画像）</option>
+              </select>
+            </div>
+            <label class="layer-item" style="margin: 6px 0 4px">
+              <input id="chk-draw-legend" type="checkbox" checked />
+              <span>重ね合わせたレイヤーの凡例を左下に印字</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="tab-panel-layers" class="drawer-tab-panel">
+          <div
+            class="print-section"
+            style="border-bottom: none; margin-bottom: 0; padding-bottom: 0"
+          >
+            <button id="btn-load-center-layers" class="print-sub-btn" type="button">
+              🔍 赤枠内の地域のレイヤーを検索
+            </button>
+            <div id="print-layers-list"></div>
+          </div>
+        </div>
+
+        <div class="drawer-sticky-footer">
+          <button id="btn-export" type="button">📥 枠内の地図をダウンロード</button>
+          <div style="margin-top: 6px; font-size: 10.5px; color: #475569; line-height: 1.4">
+            🔒 位置情報はブラウザ内のみで処理され、記録・外部送信は一切行いません（詳細は
+            <a
+              href="https://github.com/JapanHazardMap/japanhazardmap.github.io"
+              target="_blank"
+              rel="noopener noreferrer"
+              style="color: #0284c7"
+              >GitHub ソースコード</a
+            >を参照）。
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <script type="module" src="/viewer/print-app.js"></script>
+  </body>
+</html>

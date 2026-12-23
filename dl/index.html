@@ -1,0 +1,108 @@
+<!-- public/dl/index.html -->
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NCJVNZMG"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>Japan Hazard Map - 現在地ハザードマップ自動保存 (/dl)</title>
+    <meta
+      name="description"
+      content="現在地の位置情報を送信するだけで周辺500m四方（A3横長）のコンビニ印刷用ハザードマップPDFを端末に自動保存"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Japan Hazard Map" />
+    <meta property="og:title" content="Japan Hazard Map - 現在地ハザードマップ自動保存 (/dl)" />
+    <meta
+      property="og:description"
+      content="現在地の位置情報を送信するだけで周辺500m四方（A3横長）のコンビニ印刷用ハザードマップPDFを端末に自動保存"
+    />
+    <meta property="og:url" content="https://japanhazardmap.github.io/dl/" />
+    <meta property="og:image" content="https://japanhazardmap.github.io/app-icons/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+    <link rel="icon" type="image/png" sizes="16x16" href="../app-icons/favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../app-icons/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="../app-icons/favicon-48x48.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+    <link rel="manifest" href="../app-icons/site.webmanifest" />
+    <meta name="msapplication-config" content="../browserconfig.xml" />
+    <meta name="theme-color" content="#1e293b" />
+    <link rel="stylesheet" href="/viewer/vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="/viewer/styles/citizen.css" />
+    <link rel="stylesheet" href="/viewer/styles/dl.css" />
+  </head>
+  <body>
+    <header id="topbar">
+      <h1>Japan Hazard Map - 現在地PDF即保存 (/dl)</h1>
+      <div class="topbar-action-group">
+        <a href="/" class="topbar-action-btn btn-dl-quick">🏠 トップへ戻る</a>
+        <a href="/print/" class="topbar-action-btn btn-print-output">🏪 コンビニ印刷用出力</a>
+      </div>
+      <div class="topbar-right">
+        <a href="/MSAB-PD/" class="topbar-nav-link"
+          >MSAB-PD (Municipal and Small Area Boundary Polygon Data)</a
+        >
+        <a href="/layers/" class="topbar-nav-link">全レイヤー切替</a>
+        <a href="/none/" class="topbar-nav-link">シンプル地図</a>
+        <button id="btn-topbar-close" type="button" title="上部メニューを格納">
+          ▲ メニューを隠す
+        </button>
+      </div>
+    </header>
+    <div class="dl-main">
+      <button id="btn-topbar-open" class="hidden" type="button" title="上部メニューを再表示">
+        ▼ メニュー表示
+      </button>
+      <main class="dl-card">
+        <span class="dl-badge">R = 500m / S = A3L（A3横長）固定</span>
+        <h2 id="dl-title">現在地のハザードマップを自動保存</h2>
+        <p id="dl-desc" class="dl-desc">
+          位置情報を許可すると、現在地を中心に東西南北500m（1km×1km＋A3横長延長領域）のハザードマップPDFを自動生成して端末へ保存します。
+        </p>
+        <div id="dl-spec-box" class="dl-spec-box">
+          • 出力範囲: 中心から東西南北 500m（4R² = 1,000,000㎡ 保証）<br />
+          • 用紙設定: A3 横長（420mm × 297mm / コンビニ印刷実寸PDF）
+        </div>
+        <button id="btn-dl-now" type="button">📍 現在地を取得してPDFを保存</button>
+
+        <p class="dl-privacy-note">
+          🔒
+          <strong>プライバシー保護：</strong
+          >取得した現在地はご利用端末のブラウザ内でのみ処理され、外部サーバーへの送信・記録・保存は一切行いません。詳細は
+          <a
+            href="https://github.com/JapanHazardMap/japanhazardmap.github.io"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub の公開ソースコード</a
+          >をご覧ください。
+        </p>
+
+        <div id="progress-wrap" class="progress-wrap">
+          <div class="progress-track">
+            <div id="progress-bar" class="progress-bar"></div>
+          </div>
+          <div id="dl-status">待機中...</div>
+        </div>
+
+        <div class="dl-links">
+          <a href="/">← 通常の地図ビュワーへ</a>
+          <a href="/print/">用紙・範囲を手動調整 (/print)</a>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/viewer/dl-app.js"></script>
+  </body>
+</html>

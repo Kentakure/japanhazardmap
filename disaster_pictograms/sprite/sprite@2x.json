@@ -1,0 +1,205 @@
+{
+  "JIS_Z_8210-6.1.11": {
+    "width": 128,
+    "height": 128,
+    "x": 0,
+    "y": 0,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.1.4": {
+    "width": 128,
+    "height": 128,
+    "x": 128,
+    "y": 0,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.1.5": {
+    "width": 128,
+    "height": 128,
+    "x": 256,
+    "y": 0,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.1.6": {
+    "width": 128,
+    "height": 128,
+    "x": 384,
+    "y": 0,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.1.7": {
+    "width": 128,
+    "height": 128,
+    "x": 512,
+    "y": 0,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.3.10": {
+    "width": 128,
+    "height": 128,
+    "x": 640,
+    "y": 0,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.3.11": {
+    "width": 128,
+    "height": 128,
+    "x": 768,
+    "y": 0,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.3.13": {
+    "width": 128,
+    "height": 128,
+    "x": 896,
+    "y": 0,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.3.14": {
+    "width": 128,
+    "height": 128,
+    "x": 0,
+    "y": 128,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.3.9": {
+    "width": 128,
+    "height": 128,
+    "x": 128,
+    "y": 128,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.5.1": {
+    "width": 128,
+    "height": 128,
+    "x": 256,
+    "y": 128,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.5.2": {
+    "width": 128,
+    "height": 128,
+    "x": 384,
+    "y": 128,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.5.3": {
+    "width": 128,
+    "height": 128,
+    "x": 512,
+    "y": 128,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.5.4": {
+    "width": 128,
+    "height": 128,
+    "x": 640,
+    "y": 128,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.5.5": {
+    "width": 128,
+    "height": 128,
+    "x": 768,
+    "y": 128,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.5.6": {
+    "width": 128,
+    "height": 128,
+    "x": 896,
+    "y": 128,
+    "pixelRatio": 2
+  },
+  "JIS_Z_8210-6.5.7": {
+    "width": 128,
+    "height": 128,
+    "x": 0,
+    "y": 256,
+    "pixelRatio": 2
+  },
+  "Map_Symbol_Place_Of_Refuge": {
+    "width": 128,
+    "height": 128,
+    "x": 128,
+    "y": 256,
+    "pixelRatio": 2
+  },
+  "Map_Symbol_SEF_and_POR": {
+    "width": 128,
+    "height": 128,
+    "x": 256,
+    "y": 256,
+    "pixelRatio": 2
+  },
+  "Map_Symbol_Safety_Evacuation_Facility": {
+    "width": 128,
+    "height": 128,
+    "x": 384,
+    "y": 256,
+    "pixelRatio": 2
+  },
+  "NDM_Earthquake": {
+    "width": 128,
+    "height": 128,
+    "x": 512,
+    "y": 256,
+    "pixelRatio": 2
+  },
+  "NDM_Flood": {
+    "width": 128,
+    "height": 128,
+    "x": 640,
+    "y": 256,
+    "pixelRatio": 2
+  },
+  "NDM_Generic": {
+    "width": 128,
+    "height": 128,
+    "x": 768,
+    "y": 256,
+    "pixelRatio": 2
+  },
+  "NDM_Others": {
+    "width": 128,
+    "height": 128,
+    "x": 896,
+    "y": 256,
+    "pixelRatio": 2
+  },
+  "NDM_Tsunami": {
+    "width": 128,
+    "height": 128,
+    "x": 0,
+    "y": 384,
+    "pixelRatio": 2
+  },
+  "NDM_Volcano": {
+    "width": 128,
+    "height": 128,
+    "x": 128,
+    "y": 384,
+    "pixelRatio": 2
+  },
+  "VERF_Evacuation_Port": {
+    "width": 128,
+    "height": 128,
+    "x": 256,
+    "y": 384,
+    "pixelRatio": 2
+  },
+  "VERF_Heliport": {
+    "width": 128,
+    "height": 128,
+    "x": 384,
+    "y": 384,
+    "pixelRatio": 2
+  },
+  "VERF_Volcanic_Lodge": {
+    "width": 128,
+    "height": 128,
+    "x": 512,
+    "y": 384,
+    "pixelRatio": 2
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "JIS_Z_8210-6.1.11": {
+    "width": 64,
+    "height": 64,
+    "x": 0,
+    "y": 0,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.1.4": {
+    "width": 64,
+    "height": 64,
+    "x": 64,
+    "y": 0,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.1.5": {
+    "width": 64,
+    "height": 64,
+    "x": 128,
+    "y": 0,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.1.6": {
+    "width": 64,
+    "height": 64,
+    "x": 192,
+    "y": 0,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.1.7": {
+    "width": 64,
+    "height": 64,
+    "x": 256,
+    "y": 0,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.3.10": {
+    "width": 64,
+    "height": 64,
+    "x": 320,
+    "y": 0,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.3.11": {
+    "width": 64,
+    "height": 64,
+    "x": 384,
+    "y": 0,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.3.13": {
+    "width": 64,
+    "height": 64,
+    "x": 448,
+    "y": 0,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.3.14": {
+    "width": 64,
+    "height": 64,
+    "x": 0,
+    "y": 64,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.3.9": {
+    "width": 64,
+    "height": 64,
+    "x": 64,
+    "y": 64,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.5.1": {
+    "width": 64,
+    "height": 64,
+    "x": 128,
+    "y": 64,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.5.2": {
+    "width": 64,
+    "height": 64,
+    "x": 192,
+    "y": 64,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.5.3": {
+    "width": 64,
+    "height": 64,
+    "x": 256,
+    "y": 64,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.5.4": {
+    "width": 64,
+    "height": 64,
+    "x": 320,
+    "y": 64,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.5.5": {
+    "width": 64,
+    "height": 64,
+    "x": 384,
+    "y": 64,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.5.6": {
+    "width": 64,
+    "height": 64,
+    "x": 448,
+    "y": 64,
+    "pixelRatio": 1
+  },
+  "JIS_Z_8210-6.5.7": {
+    "width": 64,
+    "height": 64,
+    "x": 0,
+    "y": 128,
+    "pixelRatio": 1
+  },
+  "Map_Symbol_Place_Of_Refuge": {
+    "width": 64,
+    "height": 64,
+    "x": 64,
+    "y": 128,
+    "pixelRatio": 1
+  },
+  "Map_Symbol_SEF_and_POR": {
+    "width": 64,
+    "height": 64,
+    "x": 128,
+    "y": 128,
+    "pixelRatio": 1
+  },
+  "Map_Symbol_Safety_Evacuation_Facility": {
+    "width": 64,
+    "height": 64,
+    "x": 192,
+    "y": 128,
+    "pixelRatio": 1
+  },
+  "NDM_Earthquake": {
+    "width": 64,
+    "height": 64,
+    "x": 256,
+    "y": 128,
+    "pixelRatio": 1
+  },
+  "NDM_Flood": {
+    "width": 64,
+    "height": 64,
+    "x": 320,
+    "y": 128,
+    "pixelRatio": 1
+  },
+  "NDM_Generic": {
+    "width": 64,
+    "height": 64,
+    "x": 384,
+    "y": 128,
+    "pixelRatio": 1
+  },
+  "NDM_Others": {
+    "width": 64,
+    "height": 64,
+    "x": 448,
+    "y": 128,
+    "pixelRatio": 1
+  },
+  "NDM_Tsunami": {
+    "width": 64,
+    "height": 64,
+    "x": 0,
+    "y": 192,
+    "pixelRatio": 1
+  },
+  "NDM_Volcano": {
+    "width": 64,
+    "height": 64,
+    "x": 64,
+    "y": 192,
+    "pixelRatio": 1
+  },
+  "VERF_Evacuation_Port": {
+    "width": 64,
+    "height": 64,
+    "x": 128,
+    "y": 192,
+    "pixelRatio": 1
+  },
+  "VERF_Heliport": {
+    "width": 64,
+    "height": 64,
+    "x": 192,
+    "y": 192,
+    "pixelRatio": 1
+  },
+  "VERF_Volcanic_Lodge": {
+    "width": 64,
+    "height": 64,
+    "x": 256,
+    "y": 192,
+    "pixelRatio": 1
+  }
+}

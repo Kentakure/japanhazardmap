@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <g transform="translate(6.5, 6.5) scale(0.56373)">
+    <g id="white-outline">
+      <path d="M 17 17 L 174 17.5 L 157 34.5 L 148 71.5 L 145.5 74 L 131 80.5 L 126 102.5 L 122.5 107 L 106 122.5 L 99 149.5 L 80.5 168 L 17 185 L 17 17 Z M 107 24 L 88 34 L 107 65 L 128 60 L 136 47 L 138 41 L 117 28 L 107 24 Z M 85 72 L 68 75 L 67 80 L 68 86 L 75 94 L 90 93 L 94 81 L 92 75 Q 91 71 85 72 Z M 103 95 L 96 100 L 97 113 Q 100 115 107 114 L 114 105 Q 115 99 112 98 L 112 95 L 103 95 Z M 63 109 L 50 112 L 57 134 L 63 138 L 71 137 L 85 132 L 84 120 Q 75 112 63 109 Z M 65 146 L 64 147 L 57 147 L 53 160 L 53 162 L 59 167 L 71 163 L 73 160 L 74 155 L 72 148 Q 70 144 65 146 Z M 39 157 L 33 163 L 33 171 L 38 173 L 44 170 L 46 168 L 47 159 L 39 157 Z " fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.87" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="4" />
+      <path d="M 0 0 L 204 0 L 204 204 L 0 204 L 0 0 Z M 17 17 L 17 185 L 81 168 L 99 150 L 106 123 L 123 107 L 126 103 L 131 81 L 146 74 L 148 72 L 157 35 L 174 18 L 17 17 Z " fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.87" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="4" />
+      <path d="M 106.5 24 L 116.5 28 L 138 40.5 L 136 46.5 L 127.5 60 L 106.5 65 L 88 34 L 106.5 24 Z " fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.87" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="4" />
+      <path d="M 84.5 72 Q 90.8 70.8 92 74.5 L 94 80.5 L 90 93 L 75 94 L 68 85.5 L 67 79.5 L 68 75 L 84.5 72 Z " fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.87" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="4" />
+      <path d="M 102.5 95 L 111.5 95 L 112 97.5 Q 114.8 99.2 114 104.5 L 106.5 114 Q 99.7 114.9 97 113 L 96 99.5 L 102.5 95 Z " fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.87" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="4" />
+      <path d="M 62.5 109 Q 75.1 112.4 84 119.5 L 85 131.5 L 70.5 137 L 62.5 138 L 57 133.5 L 50 112 L 62.5 109 Z " fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.87" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="4" />
+      <path d="M 64.5 146 Q 70.5 144.5 72 147.5 L 74 154.5 L 73 159.5 L 70.5 163 L 58.5 167 L 53 161.5 L 53 159.5 L 57 147 L 63.5 147 L 64.5 146 Z " fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.87" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="4" />
+      <path d="M 38.5 157 L 47 159 L 46 167.5 L 43.5 170 L 37.5 173 L 33 170.5 L 33 162.5 L 38.5 157 Z " fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8.87" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="4" />
+    </g>
+    <g id="pictogram">
+      <path fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1" d="M 17 17 L 174 17.5 L 157 34.5 L 148 71.5 L 145.5 74 L 131 80.5 L 126 102.5 L 122.5 107 L 106 122.5 L 99 149.5 L 80.5 168 L 17 185 L 17 17 Z M 107 24 L 88 34 L 107 65 L 128 60 L 136 47 L 138 41 L 117 28 L 107 24 Z M 85 72 L 68 75 L 67 80 L 68 86 L 75 94 L 90 93 L 94 81 L 92 75 Q 91 71 85 72 Z M 103 95 L 96 100 L 97 113 Q 100 115 107 114 L 114 105 Q 115 99 112 98 L 112 95 L 103 95 Z M 63 109 L 50 112 L 57 134 L 63 138 L 71 137 L 85 132 L 84 120 Q 75 112 63 109 Z M 65 146 L 64 147 L 57 147 L 53 160 L 53 162 L 59 167 L 71 163 L 73 160 L 74 155 L 72 148 Q 70 144 65 146 Z M 39 157 L 33 163 L 33 171 L 38 173 L 44 170 L 46 168 L 47 159 L 39 157 Z " />
+      <path fill="#000000" stroke="#000000" stroke-width="1" d="M 0 0 L 204 0 L 204 204 L 0 204 L 0 0 Z M 17 17 L 17 185 L 81 168 L 99 150 L 106 123 L 123 107 L 126 103 L 131 81 L 146 74 L 148 72 L 157 35 L 174 18 L 17 17 Z " />
+      <path fill="#000000" stroke="#000000" stroke-width="1" d="M 106.5 24 L 116.5 28 L 138 40.5 L 136 46.5 L 127.5 60 L 106.5 65 L 88 34 L 106.5 24 Z " />
+      <path fill="#000000" stroke="#000000" stroke-width="1" d="M 84.5 72 Q 90.8 70.8 92 74.5 L 94 80.5 L 90 93 L 75 94 L 68 85.5 L 67 79.5 L 68 75 L 84.5 72 Z " />
+      <path fill="#000000" stroke="#000000" stroke-width="1" d="M 102.5 95 L 111.5 95 L 112 97.5 Q 114.8 99.2 114 104.5 L 106.5 114 Q 99.7 114.9 97 113 L 96 99.5 L 102.5 95 Z " />
+      <path fill="#000000" stroke="#000000" stroke-width="1" d="M 62.5 109 Q 75.1 112.4 84 119.5 L 85 131.5 L 70.5 137 L 62.5 138 L 57 133.5 L 50 112 L 62.5 109 Z " />
+      <path fill="#000000" stroke="#000000" stroke-width="1" d="M 64.5 146 Q 70.5 144.5 72 147.5 L 74 154.5 L 73 159.5 L 70.5 163 L 58.5 167 L 53 161.5 L 53 159.5 L 57 147 L 63.5 147 L 64.5 146 Z " />
+      <path fill="#000000" stroke="#000000" stroke-width="1" d="M 38.5 157 L 47 159 L 46 167.5 L 43.5 170 L 37.5 173 L 33 170.5 L 33 162.5 L 38.5 157 Z " />
+    </g>
+  </g>
+</svg>

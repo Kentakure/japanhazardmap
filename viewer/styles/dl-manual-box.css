@@ -1,0 +1,63 @@
+/* public/viewer/styles/dl-manual-box.css */
+
+.dl-manual-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.dl-manual-box summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: #93c5fd;
+}
+
+.dl-manual-form {
+  margin-top: 10px;
+}
+
+.dl-manual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.dl-manual-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.dl-manual-grid input,
+.dl-manual-grid select {
+  width: 100%;
+  min-width: 0;
+  padding: 5px 7px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid #475569;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.dl-manual-submit {
+  width: 100%;
+  background: #10b981;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.dl-manual-submit:hover {
+  background: #059669;
+}

@@ -112,8 +112,8 @@ export async function generateHazardMapDocument({
       onProgress,
     });
 
-    onProgress(70, '地図タイルとハザード情報の描画完了を待機しています...');
-    await waitForMapIdleWithTimeout(map, 12000);
+    onProgress(72, '地図タイルとハザード情報の描画完了を待機しています...');
+    await waitForMapIdleWithTimeout(map, 25000);
 
     onProgress(84, '用紙サイズに合わせて高精細マップを合成しています...');
 

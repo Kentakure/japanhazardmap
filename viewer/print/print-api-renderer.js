@@ -64,6 +64,24 @@ export function createOffscreenPaperMap({ hostEl, lat, lng, zoom, multiplier, ba
   return map;
 }
 
+function bboxCenterDistSq(bbox, centerLng, centerLat) {
+  if (!Array.isArray(bbox) || bbox.length < 4) return Infinity;
+  const cx = (bbox[0] + bbox[2]) / 2;
+  const cy = (bbox[1] + bbox[3]) / 2;
+  return (cx - centerLng) ** 2 + (cy - centerLat) ** 2;
+}
+
+async function runWithPool(items, concurrency, workerFn) {
+  let cursor = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (cursor < items.length) {
+      const idx = cursor++;
+      await workerFn(items[idx], idx);
+    }
+  });
+  await Promise.all(workers);
+}
+
 /**
  * 紙面BBoxに重なるハザードレイヤーを検索してオフスクリーン地図へ重ね合わせる
  */
@@ -79,16 +97,25 @@ export async function loadLayersIntoOffscreenMap({
   const dictionaryManager = new FieldDictionaryManager(catalogData.dictionary || {});
   const pmtilesAdapter = new PMTilesAdapter(map, dictionaryManager, municipalities);
 
+  const centerLng = (extendedBBox[0] + extendedBBox[2]) / 2;
+  const centerLat = (extendedBBox[1] + extendedBBox[3]) / 2;
+
+  // 中心に近い自治体から順に最大24自治体を取得（広域Rでも中心付近が切り捨てられないようにする）
   const matchedMunis = Object.entries(municipalities)
     .filter(([, info]) => intersectsBBox(extendedBBox, info.bbox))
-    .map(([code, info]) => ({ code, info }))
-    .sort((a, b) => a.code.localeCompare(b.code));
+    .map(([code, info]) => ({
+      code,
+      info,
+      distSq: bboxCenterDistSq(info.bbox, centerLng, centerLat),
+    }))
+    .sort((a, b) => a.distSq - b.distSq || a.code.localeCompare(b.code));
 
-  const matchedCodeSet = new Set(matchedMunis.map(({ code }) => code));
-  const matchedPrefSet = new Set(matchedMunis.map(({ code }) => code.slice(0, 2)));
+  const targetMunis = matchedMunis.slice(0, 24);
+  const matchedCodeSet = new Set(targetMunis.map(({ code }) => code));
+  const matchedPrefSet = new Set(targetMunis.map(({ code }) => code.slice(0, 2)));
 
   const fetchedLists = await Promise.all(
-    matchedMunis.slice(0, 12).map(({ code }) => loadMunicipalityDatasets(code)),
+    targetMunis.map(({ code }) => loadMunicipalityDatasets(code)),
   );
   const scopedGlobals = filterScopedGlobalDatasets(
     Array.isArray(allDatasets) ? allDatasets : [],
@@ -106,24 +133,30 @@ export async function loadLayersIntoOffscreenMap({
     Array.from(candidateMap.values()),
     allowedDatasets,
   );
-  const singleMuniCode = matchedMunis.length === 1 ? matchedMunis[0].code : null;
+  const singleMuniCode = targetMunis.length === 1 ? targetMunis[0].code : null;
   const activeLayers = new Map();
 
-  onProgress(48, `ハザードデータ（候補${candidates.length}件）を重ね合わせています...`);
+  let loadedCount = 0;
+  const total = candidates.length;
+  onProgress(40, `ハザードデータ（候補${total}件）を重ね合わせています...`);
 
-  await Promise.all(
-    candidates.map(async (layer) => {
-      try {
-        await pmtilesAdapter.load(layer, {
-          fitBounds: false,
-          muniFilterCode: singleMuniCode,
-        });
-        activeLayers.set(layer.id, layer);
-      } catch {
-        // 未公開・空データはスキップ
+  await runWithPool(candidates, 12, async (layer) => {
+    try {
+      await pmtilesAdapter.load(layer, {
+        fitBounds: false,
+        muniFilterCode: singleMuniCode,
+      });
+      activeLayers.set(layer.id, layer);
+    } catch {
+      // 未公開・空データはスキップ
+    } finally {
+      loadedCount++;
+      if (loadedCount % 25 === 0 || loadedCount === total) {
+        const pct = 40 + Math.round((loadedCount / Math.max(1, total)) * 30);
+        onProgress(pct, `ハザードレイヤー読込中 (${loadedCount}/${total}件)...`);
       }
-    }),
-  );
+    }
+  });
 
   return activeLayers;
 }
@@ -131,13 +164,23 @@ export async function loadLayersIntoOffscreenMap({
 /**
  * 地図タイル・ベクタータイルの描画完了を待機する
  */
-export async function waitForMapIdleWithTimeout(map, timeoutMs = 12000) {
-  if (map.loaded() && !map.isMoving()) return;
+export async function waitForMapIdleWithTimeout(map, timeoutMs = 25000) {
+  if (map.loaded() && map.areTilesLoaded() && !map.isMoving()) return;
   await new Promise((resolve) => {
-    const timer = setTimeout(resolve, timeoutMs);
-    map.once('idle', () => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
+      clearInterval(poller);
       resolve();
-    });
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    const poller = setInterval(() => {
+      if (map.loaded() && map.areTilesLoaded() && !map.isMoving()) {
+        finish();
+      }
+    }, 300);
+    map.once('idle', finish);
   });
 }

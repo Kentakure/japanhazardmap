@@ -24,6 +24,10 @@ export function createPrintLayerRow({
   label.style.minWidth = '0';
 
   const cb = document.createElement('input');
+
+  cb.id = `print-layer-cb-${String(layer.id).replace(/[^A-Za-z0-9_-]/g, '_')}`;
+  cb.name = cb.id;
+
   cb.type = 'checkbox';
   cb.checked = activeLayers.has(layer.id);
   if (!representativeIds || representativeIds.has(layer.id)) {

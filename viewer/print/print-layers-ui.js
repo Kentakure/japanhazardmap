@@ -52,19 +52,27 @@ export function initPrintDrawerTabs() {
   const statusEl = document.getElementById('status-text');
   const listEl = document.getElementById('print-layers-list');
   if (layersPanel && searchBtn && !layersPanel.querySelector('#layers-floating-fold')) {
-    const foldBox = document.createElement('details');
-    foldBox.id = 'layers-floating-fold';
-    foldBox.className = 'layers-floating-fold';
-    foldBox.open = true;
+    const foldWrap = document.createElement('div');
+    foldWrap.id = 'layers-floating-fold';
+    foldWrap.className = 'layers-floating-fold';
 
-    const summary = document.createElement('summary');
-    summary.className = 'layers-floating-summary';
-    summary.innerHTML =
-      '<span id="layers-fold-summary-text">検索・操作メニュー（0件表示中）</span>' +
-      '<span class="layers-fold-actions">' +
+    const headerRow = document.createElement('div');
+    headerRow.className = 'layers-floating-summary';
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'layers-fold-toggle-btn';
+    toggleBtn.setAttribute('aria-expanded', 'true');
+    toggleBtn.innerHTML =
+      '<span class="layers-fold-arrow">▼</span> <span id="layers-fold-summary-text">検索・操作メニュー（0件表示中）</span>';
+
+    const actionsSpan = document.createElement('span');
+    actionsSpan.className = 'layers-fold-actions';
+    actionsSpan.innerHTML =
       '<button type="button" id="btn-fold-check-all" class="btn-drawer-check">全表示</button>' +
-      '<button type="button" id="btn-fold-uncheck-all" class="btn-drawer-uncheck">全解除</button>' +
-      '</span>';
+      '<button type="button" id="btn-fold-uncheck-all" class="btn-drawer-uncheck">全解除</button>';
+
+    headerRow.append(toggleBtn, actionsSpan);
 
     const inner = document.createElement('div');
     inner.className = 'layers-floating-body';
@@ -75,20 +83,25 @@ export function initPrintDrawerTabs() {
 
     if (statusEl) inner.appendChild(statusEl);
     inner.append(searchBtn, headingEl);
-    foldBox.append(summary, inner);
+    foldWrap.append(headerRow, inner);
 
     const section = listEl?.parentElement || layersPanel;
-    section.insertBefore(foldBox, listEl || section.firstChild);
+    section.insertBefore(foldWrap, listEl || section.firstChild);
 
-    summary.querySelector('#btn-fold-check-all')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+    toggleBtn.addEventListener('click', () => {
+      const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+      const next = !isExpanded;
+      toggleBtn.setAttribute('aria-expanded', next ? 'true' : 'false');
+      const arrowEl = toggleBtn.querySelector('.layers-fold-arrow');
+      if (arrowEl) arrowEl.textContent = next ? '▼' : '▶';
+      inner.style.display = next ? '' : 'none';
+    });
+
+    actionsSpan.querySelector('#btn-fold-check-all')?.addEventListener('click', () => {
       checkRepresentativeBoxes(layersPanel);
     });
 
-    summary.querySelector('#btn-fold-uncheck-all')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+    actionsSpan.querySelector('#btn-fold-uncheck-all')?.addEventListener('click', () => {
       window.dispatchEvent(new CustomEvent('jhm:datasets-mode', { detail: null }));
       layersPanel
         .querySelectorAll('#print-layers-list input[type="checkbox"]:checked')

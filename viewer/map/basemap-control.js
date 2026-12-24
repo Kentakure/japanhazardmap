@@ -14,6 +14,10 @@ export class BasemapSwitcherControl {
     this.container.style.background = '#ffffff';
 
     const select = document.createElement('select');
+
+    select.id = 'basemap-switcher-select';
+    select.name = 'basemap';
+
     select.ariaLabel = '背景地図の切り替え';
     select.style.fontSize = '12px';
     select.style.padding = '3px 6px';

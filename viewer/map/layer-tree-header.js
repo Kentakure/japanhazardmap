@@ -46,6 +46,10 @@ export function buildLayerTreeHeader({
     modeLabel.style.color = '#334155';
 
     const select = document.createElement('select');
+
+    select.id = 'layer-display-mode-select';
+    select.name = 'displayMode';
+
     select.style.flex = '1';
     select.style.fontSize = '11px';
     select.style.padding = '3px 4px';

@@ -30,6 +30,10 @@ export function createCitizenLayerRow(
   label.style.minWidth = '0';
 
   const checkbox = document.createElement('input');
+
+  checkbox.id = `citizen-layer-cb-${String(layer.id).replace(/[^A-Za-z0-9_-]/g, '_')}`;
+  checkbox.name = checkbox.id;
+
   checkbox.type = 'checkbox';
 
   const isAdminPolygon =

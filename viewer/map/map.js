@@ -59,7 +59,7 @@ export class ViewerMap {
       container: this.containerId,
       style: {
         version: 8,
-        sprite: `${window.location.origin}/disaster_pictograms/sprite/sprite`,
+        sprite: `${window.location.origin}/japanhazardmap/disaster_pictograms/sprite/sprite`,
         glyphs: GSI_GLYPHS_URL,
         sources,
         layers,

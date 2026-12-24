@@ -30,7 +30,7 @@ export function createOffscreenPaperMap({ hostEl, lat, lng, zoom, multiplier, ba
 
     style: {
       version: 8,
-      sprite: `${window.location.origin}/disaster_pictograms/sprite/sprite`,
+      sprite: `${window.location.origin}/japanhazardmap/disaster_pictograms/sprite/sprite`,
       glyphs: GSI_GLYPHS_URL,
       sources: {
         [`basemap-${basemap.id}`]: {

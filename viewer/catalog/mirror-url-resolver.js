@@ -9,17 +9,17 @@ const RAW_HOST = ['https://', 'raw.', 'githubusercontent', '.com'].join('');
 const GH_HOST = ['https://', 'github', '.com'].join('');
 
 const VIEWER_SUBPATHS = [
-  '/viewer/',
-  '/dl/',
-  '/print/',
-  '/MSAB-PD/',
-  '/layers/',
-  '/none/',
-  '/app-icons/',
-  '/disaster_pictograms/',
-  '/favicon.ico',
-  '/apple-touch-icon.png',
-  '/browserconfig.xml',
+  '/japanhazardmap/viewer/',
+  '/japanhazardmap/dl/',
+  '/japanhazardmap/print/',
+  '/japanhazardmap/MSAB-PD/',
+  '/japanhazardmap/layers/',
+  '/japanhazardmap/none/',
+  '/japanhazardmap/app-icons/',
+  '/japanhazardmap/disaster_pictograms/',
+  '/japanhazardmap/favicon.ico',
+  '/japanhazardmap/apple-touch-icon.png',
+  '/japanhazardmap/browserconfig.xml',
 ];
 
 function isViewerAppPath(pathname) {

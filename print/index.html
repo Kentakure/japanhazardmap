@@ -26,8 +26,8 @@
       property="og:description"
       content="ハザードレイヤーを重ね合わせてA3/A4/B5実寸PDF・高精細PNG/JPEGで保存できるコンビニ印刷用地図出力"
     />
-    <meta property="og:url" content="https://japanhazardmap.github.io/" />
-    <meta property="og:image" content="https://japanhazardmap.github.io/app-icons/og-image.png" />
+    <meta property="og:url" content="https://kentakure.github.io/" />
+    <meta property="og:image" content="https://kentakure.github.io/japanhazardmap/app-icons/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -39,9 +39,9 @@
     <link rel="manifest" href="../app-icons/site.webmanifest" />
     <meta name="msapplication-config" content="../browserconfig.xml" />
     <meta name="theme-color" content="#1e293b" />
-    <link rel="stylesheet" href="/viewer/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="/viewer/styles/citizen.css" />
-    <link rel="stylesheet" href="/viewer/styles/print.css" />
+    <link rel="stylesheet" href="/japanhazardmap/viewer/vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="/japanhazardmap/viewer/styles/citizen.css" />
+    <link rel="stylesheet" href="/japanhazardmap/viewer/styles/print.css" />
   </head>
 
   <body>
@@ -61,15 +61,15 @@
       </div>
       <div class="topbar-action-group">
         <button id="btn-nearby" type="button">📍 現在地周辺（半径500m）を表示</button>
-        <a href="/dl/" class="topbar-action-btn btn-dl-quick">💾 現在地PDF即保存</a>
-        <a href="/" class="topbar-action-btn btn-print-output">🏠 トップへ戻る</a>
+        <a href="/japanhazardmap/dl/" class="topbar-action-btn btn-dl-quick">💾 現在地PDF即保存</a>
+        <a href="/japanhazardmap/" class="topbar-action-btn btn-print-output">🏠 トップへ戻る</a>
       </div>
       <div class="topbar-right">
-        <a href="/MSAB-PD/" class="topbar-nav-link"
+        <a href="/japanhazardmap/MSAB-PD/" class="topbar-nav-link"
           >MSAB-PD (Municipal and Small Area Boundary Polygon Data)</a
         >
-        <a href="/layers/" class="topbar-nav-link">全レイヤー切替</a>
-        <a href="/none/" class="topbar-nav-link">シンプル地図</a>
+        <a href="/japanhazardmap/layers/" class="topbar-nav-link">全レイヤー切替</a>
+        <a href="/japanhazardmap/none/" class="topbar-nav-link">シンプル地図</a>
         <button id="btn-topbar-close" type="button" title="上部メニューを格納">
           ▲ メニューを隠す
         </button>
@@ -182,7 +182,7 @@
           <div style="margin-top: 6px; font-size: 10.5px; color: #475569; line-height: 1.4">
             🔒 位置情報はブラウザ内のみで処理され、記録・外部送信は一切行いません（詳細は
             <a
-              href="https://github.com/JapanHazardMap/japanhazardmap.github.io"
+              href="https://github.com/Kentakure/japanhazardmap.github.io"
               target="_blank"
               rel="noopener noreferrer"
               style="color: #0284c7"
@@ -193,6 +193,6 @@
       </aside>
     </main>
 
-    <script type="module" src="/viewer/print-app.js"></script>
+    <script type="module" src="/japanhazardmap/viewer/print-app.js"></script>
   </body>
 </html>

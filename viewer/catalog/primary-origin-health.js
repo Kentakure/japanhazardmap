@@ -8,7 +8,7 @@ let cachedPrimaryReachable = null;
 let checkPromise = null;
 
 /**
- * 本家 https://japanhazardmap.github.io/ が到達可能か判定する（失敗時のみ false）
+ * 本家 https://kentakure.github.io/ が到達可能か判定する（失敗時のみ false）
  */
 export async function checkPrimaryOriginReachable(timeoutMs = 2500) {
   if (typeof window !== 'undefined' && window.location.hostname === 'japanhazardmap.github.io') {

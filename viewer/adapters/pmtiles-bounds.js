@@ -37,7 +37,7 @@ export class MirrorFallbackPmtilesSource {
     return this.urls[this.activeIndex] || '';
   }
 
-  async getBytes(offset, length, signal, etag) {
+  async getBytes(offset, length, signal, _etag) {
     let lastErr = null;
     for (let step = 0; step < this.urls.length; step++) {
       const idx = (this.activeIndex + step) % this.urls.length;
@@ -45,7 +45,7 @@ export class MirrorFallbackPmtilesSource {
       try {
         const headers = new Headers();
         headers.set('Range', `bytes=${offset}-${offset + length - 1}`);
-        if (etag) headers.set('If-Match', etag);
+        // GitHub Pages CDN は Range リクエスト時の If-Match (ETag) で HTTP 412 を返すため送出しない
 
         const res = await fetch(targetUrl, { signal, headers });
         if (res.status === 206 || res.status === 200) {

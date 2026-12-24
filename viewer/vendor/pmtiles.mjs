@@ -2,6 +2,17 @@
 
 import { getVendorBaseCandidates } from './vendor-origins.js';
 
+if (!window.__jhmPmtilesBoundsWarnFiltered) {
+  window.__jhmPmtilesBoundsWarnFiltered = true;
+  const origWarn = console.warn.bind(console);
+  console.warn = (...args) => {
+    if (typeof args[0] === 'string' && args[0].startsWith('Bounds of PMTiles archive')) {
+      return;
+    }
+    origWarn(...args);
+  };
+}
+
 if (!window.pmtiles) {
   let loaded = false;
   let lastErr = null;

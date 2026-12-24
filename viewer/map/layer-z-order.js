@@ -6,6 +6,7 @@
 export const LAYER_Z_PRIORITY = {
   BASEMAP: 0,
   MSAB_FILL: 10,
+  BROAD_REGIONAL_ZONE: 12, // 豪雪地帯（A22）・特殊土壌地帯（A23）などの広域指定区域（局地的被害想定区域より下）
   EVACUATION_AGG_POLYGON: 15, // 指定避難所・指定緊急避難場所・自然災害伝承碑の集計ポリゴン（被害想定区域より下）
   MSAB_OUTLINE_AND_LABEL: 20,
   HAZARD_POLYGON: 30, // 洪水・津波・高潮・内水・土砂・急傾斜など各種被害想定区域
@@ -14,6 +15,8 @@ export const LAYER_Z_PRIORITY = {
   POINT_AND_LABEL: 50, // ピクトグラム・ポイントマーカー・施設名ラベル
   OVERLAY_CIRCLE: 60, // 現在地周辺500m検索円
 };
+
+const BROAD_REGIONAL_ZONE_PATTERN = /(?:^|[^A-Za-z0-9])(?:A22|A23)(?:[^A-Za-z0-9]|$)/i;
 
 const LOW_PRIORITY_AGG_PATTERN =
   /DesignatedEvacuation|NaturalDisasterMonument|(?:^|[^A-Za-z0-9])P20(?:[^A-Za-z0-9]|$)|(?:^|[_-])27000_[12](?:[_.-]|$)|(?:^|[_-])\d{8}_agg(?:[_.-]|$)|指定避難所|指定緊急避難場所|自然災害伝承碑/i;
@@ -35,6 +38,11 @@ export function classifyLayerCategory(layer) {
 
   if (/(?:^|[^A-Za-z0-9])MSAB(?:[_-]|$)/i.test(token)) {
     return 'msab';
+  }
+
+  // 豪雪地帯（A22）・特殊土壌地帯（A23）などの広域指定区域
+  if (BROAD_REGIONAL_ZONE_PATTERN.test(token)) {
+    return 'broad_regional';
   }
 
   // 指定避難所・指定緊急避難場所・自然災害伝承碑の集計ポリゴン
@@ -69,6 +77,10 @@ export function inferCategoryFromMapLayerId(map, mapLayerId) {
     /msab/i.test(mapLayerId)
   ) {
     return 'msab';
+  }
+
+  if (BROAD_REGIONAL_ZONE_PATTERN.test(mapLayerId)) {
+    return 'broad_regional';
   }
 
   if (LOW_PRIORITY_AGG_PATTERN.test(mapLayerId)) {
@@ -113,6 +125,10 @@ export function resolveLayerZPriority(mapLayerId, category = 'hazard') {
       return LAYER_Z_PRIORITY.MSAB_OUTLINE_AND_LABEL;
     }
     return LAYER_Z_PRIORITY.MSAB_FILL;
+  }
+
+  if (category === 'broad_regional') {
+    return LAYER_Z_PRIORITY.BROAD_REGIONAL_ZONE;
   }
 
   if (category === 'evacuation_agg') {

@@ -59,7 +59,12 @@ export class PMTilesAdapter {
       ]);
     } catch (err) {
       const msg = String(err?.message || err);
-      if (msg.includes('416') || msg.includes('ETag') || msg.includes('404')) {
+      if (
+        msg.includes('416') ||
+        msg.includes('ETag') ||
+        msg.includes('404') ||
+        msg.includes('Wrong magic number')
+      ) {
         throw new Error(`未公開または空データ (${layer.fileName || layer.id})`);
       }
       throw err;

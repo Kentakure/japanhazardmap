@@ -19,7 +19,7 @@ const ATTRIBUTION_LINES = [
 /**
  * 右下に「出典クレジット」とその上段に「[再DL用QR] [パラメータ枠] [トップ用QR]」を描画する
  */
-export function drawQrAndAttribution(
+export async function drawQrAndAttribution(
   ctx,
   outW,
   outH,
@@ -89,7 +89,7 @@ export function drawQrAndAttribution(
 
   // 2. 中央: パラメータ表記枠 ＋ 3. 左端: 再DL用QRコード
   if (reDownloadMeta?.fullUrl) {
-    drawReDownloadParamAndQr(ctx, {
+    await drawReDownloadParamAndQr(ctx, {
       outW,
       safeMargin,
       fontSize,

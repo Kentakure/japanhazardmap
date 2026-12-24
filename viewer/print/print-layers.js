@@ -22,6 +22,7 @@ export class PrintLayerOverlayController {
     this.statusEl = statusEl;
 
     this.activeLayers = new Map();
+    this.requestedDatasets = null;
     this.municipalities = {};
     this.globalDatasets = [];
     this.dictionaryManager = new FieldDictionaryManager({});
@@ -30,6 +31,10 @@ export class PrintLayerOverlayController {
 
     this.btnLoadCenter = document.getElementById('btn-load-center-layers');
     this.layersListEl = document.getElementById('print-layers-list');
+
+    window.addEventListener('jhm:datasets-mode', (e) => {
+      this.requestedDatasets = Array.isArray(e.detail) ? e.detail : null;
+    });
   }
 
   async initialize() {
@@ -79,6 +84,9 @@ export class PrintLayerOverlayController {
           } else {
             this.pmtilesAdapter.hide(layer.id);
             this.activeLayers.delete(layer.id);
+            if (Array.isArray(this.requestedDatasets) && this.requestedDatasets.includes('ALL')) {
+              this.requestedDatasets = null;
+            }
             updateActiveLayersBadge(this.activeLayers.size);
             this.statusEl.textContent = `レイヤー解除 (残り${this.activeLayers.size}件表示中)`;
           }

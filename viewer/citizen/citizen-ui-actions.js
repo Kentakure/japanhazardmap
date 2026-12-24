@@ -36,6 +36,7 @@ export function injectDrawerHeaderButtons(drawer, btnDrawerClose) {
     checkAllBtn.title = '代表ハザードレイヤーをすべてオンにする';
 
     checkAllBtn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('jhm:datasets-mode', { detail: ['ALL'] }));
       const repBoxes = drawer.querySelectorAll(
         '#print-layers-list input[type="checkbox"][data-representative="1"]:not(:checked):not(:disabled)',
       );
@@ -62,6 +63,7 @@ export function injectDrawerHeaderButtons(drawer, btnDrawerClose) {
   uncheckBtn.title = '選択中のレイヤーチェックをすべて解除';
 
   uncheckBtn.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('jhm:datasets-mode', { detail: null }));
     const targetBoxes = drawer.querySelectorAll(
       '#active-layers input[type="checkbox"]:checked, #print-layers-list input[type="checkbox"]:checked',
     );

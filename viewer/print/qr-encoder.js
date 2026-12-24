@@ -1,13 +1,14 @@
 // public/viewer/print/qr-encoder.js
 // Standard ISO/IEC 18004 QR Code matrix generator backed by qrcode-generator (MIT)
 
-import qrcode from '../vendor/qrcode.mjs';
+import { loadQrCodeLib } from '../vendor/qrcode.mjs';
 
-export function generateQrMatrix(text) {
+export async function generateQrMatrix(text) {
   const payload = String(text ?? '');
   if (!payload) return null;
 
   try {
+    const qrcode = await loadQrCodeLib();
     // TypeNumber = 0 (自動最適バージョン選択), ErrorCorrectionLevel = 'M'
     const qr = qrcode(0, 'M');
     qr.addData(payload, 'Byte');

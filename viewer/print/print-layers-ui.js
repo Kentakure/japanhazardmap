@@ -21,6 +21,7 @@ export function switchPrintDrawerTab(tabName) {
 }
 
 function checkRepresentativeBoxes(rootEl) {
+  window.dispatchEvent(new CustomEvent('jhm:datasets-mode', { detail: ['ALL'] }));
   const repBoxes = rootEl.querySelectorAll(
     '#print-layers-list input[type="checkbox"][data-representative="1"]:not(:checked):not(:disabled)',
   );
@@ -88,6 +89,7 @@ export function initPrintDrawerTabs() {
     summary.querySelector('#btn-fold-uncheck-all')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      window.dispatchEvent(new CustomEvent('jhm:datasets-mode', { detail: null }));
       layersPanel
         .querySelectorAll('#print-layers-list input[type="checkbox"]:checked')
         .forEach((cb) => {

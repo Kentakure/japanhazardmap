@@ -5,6 +5,21 @@ import { triggerDownload } from './print-pdf.js';
 import { buildReDownloadMeta, resolveApiPaperSpec } from './print-api-params.js';
 import { renderQrDataUrl } from './dl-share-helpers.js';
 
+function setImageSrcAndWait(imgEl, dataUrl) {
+  return new Promise((resolve) => {
+    if (!dataUrl) {
+      resolve(false);
+      return;
+    }
+    imgEl.onload = () => resolve(true);
+    imgEl.onerror = () => resolve(false);
+    imgEl.src = dataUrl;
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
+      resolve(true);
+    }
+  });
+}
+
 export function createPrintShareModalController() {
   const overlay = document.createElement('div');
   overlay.id = 'print-share-modal-overlay';
@@ -91,23 +106,23 @@ export function createPrintShareModalController() {
   });
 
   return {
-    open({ fileName, outW, outH, lat, lng, S, R, fmt = 'pdf', datasets = null }) {
+    async open({ fileName, outW, outH, lat, lng, S, R, fmt = 'pdf', datasets = null }) {
       currentParams = { lat, lng, S, R, datasets };
       fileInfoEl.textContent = `保存ファイル: ${fileName} (${outW}×${outH}px)`;
       fmtSelect.value = ['pdf', 'png', 'jpg'].includes(fmt) ? fmt : 'pdf';
       refreshUrl();
 
-      const pdfMeta = buildReDownloadMeta({ lat, lng, S, R, fmt: 'pdf', datasets, auto: true });
-      const rendered = renderQrDataUrl(pdfMeta.fullUrl, 340, 24);
-      if (rendered) {
-        currentQrCanvas = rendered.canvas;
-        qrImg.src = rendered.dataUrl;
-      }
-
       dsNoteEl.textContent =
         Array.isArray(datasets) && datasets.length > 0
           ? `※選択カテゴリ (${datasets.join(', ')}) ＋避難施設・伝承碑・緊急輸送道路の自動重ね合わせ条件でリンクを生成しています。`
           : '※指定範囲内の代表ハザードレイヤーを自動重ね合わせする標準リンクを生成しています。';
+
+      const pdfMeta = buildReDownloadMeta({ lat, lng, S, R, fmt: 'pdf', datasets, auto: true });
+      const rendered = await renderQrDataUrl(pdfMeta.fullUrl, 340, 24);
+      if (rendered) {
+        currentQrCanvas = rendered.canvas;
+        await setImageSrcAndWait(qrImg, rendered.dataUrl);
+      }
 
       overlay.classList.remove('hidden');
     },

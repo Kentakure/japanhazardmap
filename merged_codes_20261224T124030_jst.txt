@@ -1,7 +1,7 @@
 # MERGED SOURCE CODES
 
 Script    : concat-codes.js
-Generated : 2026-12-24_11:29:18
+Generated : 2026-12-24_12:40:30
 targetDir : E:\MyWorkspaces\pnpmManagedWS\TopoProject\Workspace\publicRepos\Kentakure\japanhazardmap
 Files     : 139
 
@@ -4591,6 +4591,7 @@ export function injectDrawerHeaderButtons(drawer, btnDrawerClose) {
     checkAllBtn.title = '代表ハザードレイヤーをすべてオンにする';
 
     checkAllBtn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('jhm:datasets-mode', { detail: ['ALL'] }));
       const repBoxes = drawer.querySelectorAll(
         '#print-layers-list input[type="checkbox"][data-representative="1"]:not(:checked):not(:disabled)',
       );
@@ -4617,6 +4618,7 @@ export function injectDrawerHeaderButtons(drawer, btnDrawerClose) {
   uncheckBtn.title = '選択中のレイヤーチェックをすべて解除';
 
   uncheckBtn.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('jhm:datasets-mode', { detail: null }));
     const targetBoxes = drawer.querySelectorAll(
       '#active-layers input[type="checkbox"]:checked, #print-layers-list input[type="checkbox"]:checked',
     );
@@ -10001,7 +10003,7 @@ async function init() {
     frameCtrl,
     progressCtrl,
     layerController,
-    onExportCompleted: (info) => {
+    onExportCompleted: async (info) => {
       manualPanelCtrl?.syncFromCurrentFrame(
         info.lat,
         info.lng,
@@ -10010,7 +10012,7 @@ async function init() {
         info.fmt,
         info.datasets,
       );
-      shareModalCtrl.open(info);
+      await shareModalCtrl.open(info);
     },
   });
 
@@ -10312,8 +10314,8 @@ export function syncHistoryToReDownloadState({ lat, lng, S, R, fmt, datasets = n
   }
 }
 
-export function renderQrDataUrl(urlText, totalPx = 360, marginPx = 28) {
-  const matrix = generateQrMatrix(urlText);
+export async function renderQrDataUrl(urlText, totalPx = 360, marginPx = 28) {
+  const matrix = await generateQrMatrix(urlText);
   if (!matrix) return null;
   const canvas = document.createElement('canvas');
   canvas.width = totalPx;
@@ -10469,20 +10471,25 @@ export function mountShareAndManualControls(cardEl, linksEl) {
   });
 
   return {
-    showSharePanel({ lat, lng, S, R, fmt = 'pdf', datasets = null }) {
+    async showSharePanel({ lat, lng, S, R, fmt = 'pdf', datasets = null }) {
       currentCoords = { lat, lng, S, R, datasets };
       fmtSelect.value = ['pdf', 'png', 'jpg'].includes(fmt) ? fmt : 'pdf';
       refreshShareUrl();
+      manualCtrl.writeValues({ lat, lng, S, R, fmt: fmtSelect.value, datasets });
 
       const pdfMeta = buildReDownloadMeta({ lat, lng, S, R, fmt: 'pdf', datasets, auto: true });
-      const rendered = renderQrDataUrl(pdfMeta.fullUrl, 360, 28);
+      const rendered = await renderQrDataUrl(pdfMeta.fullUrl, 360, 28);
       if (rendered) {
         currentQrCanvas = rendered.canvas;
-        qrImg.src = rendered.dataUrl;
+        await new Promise((resolve) => {
+          qrImg.onload = resolve;
+          qrImg.onerror = resolve;
+          qrImg.src = rendered.dataUrl;
+          if (qrImg.complete && qrImg.naturalWidth > 0) resolve();
+        });
       }
 
       shareBox.classList.remove('hidden');
-      manualCtrl.writeValues({ lat, lng, S, R, fmt: fmtSelect.value, datasets });
     },
   };
 }
@@ -10699,6 +10706,7 @@ export function extractShareDatasetsFromLayers(activeLayers, requestedDatasets =
 
 import { loadCatalog, loadAllDatasets } from '../catalog/catalog.js';
 import { getJSTCptTs } from '../catalog/getJST.js';
+import { loadQrCodeLib } from '../vendor/qrcode.mjs';
 import { triggerDownload, buildSinglePagePdfFromJpeg } from './print-pdf.js';
 import {
   resolveApiPaperSpec,
@@ -10761,12 +10769,14 @@ export async function generateHazardMapDocument({
   const normalizedFmt = normalizeOutputFormat(format);
   const radiusMeters = normalizeRadiusMeters(R, 500);
   const metrics = computePaperViewportMetrics(lat, lng, radiusMeters, paperSpec);
+  const dsArray = allowedDatasets ? Array.from(allowedDatasets) : null;
   const reDownloadMeta = buildReDownloadMeta({
     lat,
     lng,
     S: paperSpec.key,
     R: radiusMeters,
     fmt: 'pdf', // 地図印字用QR・URLはコンビニ印刷に最適なPDF版に固定
+    datasets: dsArray,
   });
 
   onProgress(8, 'カタログと背景地図スタイルを準備しています...');
@@ -10786,7 +10796,8 @@ export async function generateHazardMapDocument({
       basemapId,
     });
 
-    const [catalogData, allDatasets, qrImage, spriteBundle] = await Promise.all([
+    const [, catalogData, allDatasets, qrImage, spriteBundle] = await Promise.all([
+      loadQrCodeLib().catch(() => null),
       loadCatalog().catch(() => ({ dictionary: {}, municipalities: {} })),
       loadAllDatasets().catch(() => []),
       preloadPrintQrImage(),
@@ -10820,28 +10831,30 @@ export async function generateHazardMapDocument({
       ? collectVisibleCodeListRanksInFrame(map, hostEl, activeLayers)
       : null;
 
-    const { outCanvas, outW, outH } = await new Promise((resolve) => {
+    await new Promise((resolve) => {
+      const timer = setTimeout(resolve, 400);
       map.once('render', () => {
-        const mapCanvas = map.getCanvas();
-        const metersPerOutputPixel = metrics.metersPerCssPx / multiplier;
-        resolve(
-          renderPrintFrameToCanvas({
-            mapCanvas,
-            frameEl: hostEl,
-            multiplier: 1,
-            drawLegend,
-            activeLayers,
-            qrImage,
-            visibleSpriteIds,
-            visibleLayerIds,
-            visibleCodeListRanks,
-            spriteBundle,
-            metersPerOutputPixel,
-            reDownloadMeta,
-          }),
-        );
+        clearTimeout(timer);
+        resolve();
       });
       map.triggerRepaint();
+    });
+
+    const mapCanvas = map.getCanvas();
+    const metersPerOutputPixel = metrics.metersPerCssPx / multiplier;
+    const { outCanvas, outW, outH } = await renderPrintFrameToCanvas({
+      mapCanvas,
+      frameEl: hostEl,
+      multiplier: 1,
+      drawLegend,
+      activeLayers,
+      qrImage,
+      visibleSpriteIds,
+      visibleLayerIds,
+      visibleCodeListRanks,
+      spriteBundle,
+      metersPerOutputPixel,
+      reDownloadMeta,
     });
 
     onProgress(94, `${normalizedFmt.toUpperCase()} ファイルをエンコードしています...`);
@@ -11259,7 +11272,7 @@ export {
 /**
  * 地図Canvasから赤枠内の領域を指定倍率で切り出し、縮尺・凡例・QRコード・出典を描画する
  */
-export function renderPrintFrameToCanvas({
+export async function renderPrintFrameToCanvas({
   mapCanvas,
   frameEl,
   multiplier,
@@ -11313,7 +11326,7 @@ export function renderPrintFrameToCanvas({
       : null;
 
   drawPrintScaleBar(ctx, outW, outH, safeMargin, metersPerOutputPixel, legendBounds);
-  drawQrAndAttribution(ctx, outW, outH, safeMargin, qrImage, reDownloadMeta);
+  await drawQrAndAttribution(ctx, outW, outH, safeMargin, qrImage, reDownloadMeta);
 
   return { outCanvas, outW, outH };
 }
@@ -11326,6 +11339,7 @@ export function renderPrintFrameToCanvas({
 // public/viewer/print/print-export-handler.js
 
 import { getJSTCptTs } from '../catalog/getJST.js';
+import { loadQrCodeLib } from '../vendor/qrcode.mjs';
 import { triggerDownload, buildSinglePagePdfFromJpeg } from './print-pdf.js';
 import { buildReDownloadMeta } from './print-api-params.js';
 import { extractShareDatasetsFromLayers } from './hazard-dataset-filter.js';
@@ -11337,6 +11351,23 @@ import {
   collectVisibleLayerIdsInFrame,
   collectVisibleCodeListRanksInFrame,
 } from './print-canvas.js';
+
+function waitForNextRenderSafe(map, timeoutMs = 400) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    map.once('render', () => {
+      clearTimeout(timer);
+      finish();
+    });
+    map.triggerRepaint();
+  });
+}
 
 export function createFrameExportHandler({
   map,
@@ -11370,7 +11401,8 @@ export function createFrameExportHandler({
         layerController.requestedDatasets,
       );
 
-      const [qrImage, spriteBundle] = await Promise.all([
+      const [, qrImage, spriteBundle] = await Promise.all([
+        loadQrCodeLib().catch(() => null),
         preloadPrintQrImage(),
         shouldDrawLegend ? preloadPrintSpriteBundle() : Promise.resolve(null),
       ]);
@@ -11378,7 +11410,13 @@ export function createFrameExportHandler({
       await progressCtrl.update(25, '地図タイルと全ハザードレイヤーの描画完了を待機しています...');
 
       if (!map.loaded() || map.isMoving()) {
-        await new Promise((resolve) => map.once('idle', resolve));
+        await new Promise((resolve) => {
+          const timer = setTimeout(resolve, 4000);
+          map.once('idle', () => {
+            clearTimeout(timer);
+            resolve();
+          });
+        });
       }
 
       await progressCtrl.update(45, '赤枠内の地物・凡例項目を解析しています...');
@@ -11395,54 +11433,45 @@ export function createFrameExportHandler({
 
       await progressCtrl.update(60, '指定倍率で高精細キャンバスを生成・合成しています...');
 
-      let exportMeta = null;
+      await waitForNextRenderSafe(map, 400);
 
-      const { outCanvas, outW, outH } = await new Promise((resolve) => {
-        map.once('render', () => {
-          const mapCanvas = map.getCanvas();
-          const mapRect = mapCanvas.getBoundingClientRect();
-          const frameRect = frameEl.getBoundingClientRect();
-          const cssToCanvasRatio = mapCanvas.width / mapRect.width;
+      const mapCanvas = map.getCanvas();
+      const mapRect = mapCanvas.getBoundingClientRect();
+      const frameRect = frameEl.getBoundingClientRect();
+      const cssToCanvasRatio = mapCanvas.width / mapRect.width;
 
-          const frameCenter = map.unproject([
-            frameRect.left + frameRect.width / 2 - mapRect.left,
-            frameRect.top + frameRect.height / 2 - mapRect.top,
-          ]);
-          const centerLatRad = (frameCenter.lat * Math.PI) / 180;
-          const metersPerCssPx =
-            (156543.03392 * Math.cos(centerLatRad)) / Math.pow(2, map.getZoom());
-          const metersPerOutputPixel = metersPerCssPx / (cssToCanvasRatio * multiplier);
+      const frameCenter = map.unproject([
+        frameRect.left + frameRect.width / 2 - mapRect.left,
+        frameRect.top + frameRect.height / 2 - mapRect.top,
+      ]);
+      const centerLatRad = (frameCenter.lat * Math.PI) / 180;
+      const metersPerCssPx = (156543.03392 * Math.cos(centerLatRad)) / Math.pow(2, map.getZoom());
+      const metersPerOutputPixel = metersPerCssPx / (cssToCanvasRatio * multiplier);
 
-          const shortSideCssPx = Math.min(frameRect.width, frameRect.height);
-          const estimatedRadiusM = (shortSideCssPx * metersPerCssPx) / 2;
-          const reDownloadMeta = buildReDownloadMeta({
-            lat: frameCenter.lat,
-            lng: frameCenter.lng,
-            S: paperKey,
-            R: estimatedRadiusM,
-            fmt: 'pdf',
-            datasets: compactDatasets,
-          });
-          exportMeta = reDownloadMeta;
+      const shortSideCssPx = Math.min(frameRect.width, frameRect.height);
+      const estimatedRadiusM = (shortSideCssPx * metersPerCssPx) / 2;
+      const reDownloadMeta = buildReDownloadMeta({
+        lat: frameCenter.lat,
+        lng: frameCenter.lng,
+        S: paperKey,
+        R: estimatedRadiusM,
+        fmt: 'pdf',
+        datasets: compactDatasets,
+      });
 
-          resolve(
-            renderPrintFrameToCanvas({
-              mapCanvas,
-              frameEl,
-              multiplier,
-              drawLegend: shouldDrawLegend,
-              activeLayers: layerController.activeLayers,
-              qrImage,
-              visibleSpriteIds,
-              visibleLayerIds,
-              visibleCodeListRanks,
-              spriteBundle,
-              metersPerOutputPixel,
-              reDownloadMeta,
-            }),
-          );
-        });
-        map.triggerRepaint();
+      const { outCanvas, outW, outH } = await renderPrintFrameToCanvas({
+        mapCanvas,
+        frameEl,
+        multiplier,
+        drawLegend: shouldDrawLegend,
+        activeLayers: layerController.activeLayers,
+        qrImage,
+        visibleSpriteIds,
+        visibleLayerIds,
+        visibleCodeListRanks,
+        spriteBundle,
+        metersPerOutputPixel,
+        reDownloadMeta,
       });
 
       await progressCtrl.update(82, `${format.toUpperCase()} ファイルをエンコードしています...`);
@@ -11473,28 +11502,30 @@ export function createFrameExportHandler({
       }
 
       await progressCtrl.update(100, '完成しました！ダウンロードを開始します...');
-      triggerDownload(outputBlob, outputFileName);
-
       finalMessage = `出力完了: ${spec.label} (${outW}×${outH}px / ${format.toUpperCase()} / レイヤー${layerController.activeLayers.size}件)`;
 
-      if (exportMeta && typeof onExportCompleted === 'function') {
-        onExportCompleted({
+      progressCtrl.finish(finalMessage);
+
+      if (reDownloadMeta && typeof onExportCompleted === 'function') {
+        await onExportCompleted({
           fileName: outputFileName,
           outW,
           outH,
-          lat: exportMeta.lat,
-          lng: exportMeta.lng,
-          S: exportMeta.S,
-          R: exportMeta.R,
+          lat: reDownloadMeta.lat,
+          lng: reDownloadMeta.lng,
+          S: reDownloadMeta.S,
+          R: reDownloadMeta.R,
           fmt: format === 'jpeg' ? 'jpg' : format,
           datasets: compactDatasets,
         });
       }
+
+      triggerDownload(outputBlob, outputFileName);
     } catch (err) {
       console.error('[print-app] Export failed:', err);
       finalMessage = `出力エラー: ${err.message}`;
-    } finally {
       progressCtrl.finish(finalMessage);
+    } finally {
       isExporting = false;
     }
   };
@@ -11907,6 +11938,7 @@ export function bindPrintLayerSearchEvents(controller) {
           try {
             const circleGeoJSON = createCircleGeoJSON(lon, lat, 500);
             const circleBBox = getCircleBBox(circleGeoJSON);
+            controller.requestedDatasets = ['ALL'];
 
             controller.map.flyTo({
               center: [lon, lat],
@@ -11937,6 +11969,7 @@ export function bindPrintLayerSearchEvents(controller) {
       controller.btnLoadCenter.textContent = '赤枠内のレイヤーを検索中...';
 
       try {
+        controller.requestedDatasets = ['ALL'];
         const frameBBox = getPrintFrameBBox(controller.map, controller.frameEl);
         await controller._loadLayersForBBox(frameBBox, (matchedMunis) => {
           const muniNames = matchedMunis
@@ -11985,6 +12018,7 @@ export function switchPrintDrawerTab(tabName) {
 }
 
 function checkRepresentativeBoxes(rootEl) {
+  window.dispatchEvent(new CustomEvent('jhm:datasets-mode', { detail: ['ALL'] }));
   const repBoxes = rootEl.querySelectorAll(
     '#print-layers-list input[type="checkbox"][data-representative="1"]:not(:checked):not(:disabled)',
   );
@@ -12052,6 +12086,7 @@ export function initPrintDrawerTabs() {
     summary.querySelector('#btn-fold-uncheck-all')?.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
+      window.dispatchEvent(new CustomEvent('jhm:datasets-mode', { detail: null }));
       layersPanel
         .querySelectorAll('#print-layers-list input[type="checkbox"]:checked')
         .forEach((cb) => {
@@ -12165,6 +12200,7 @@ export class PrintLayerOverlayController {
     this.statusEl = statusEl;
 
     this.activeLayers = new Map();
+    this.requestedDatasets = null;
     this.municipalities = {};
     this.globalDatasets = [];
     this.dictionaryManager = new FieldDictionaryManager({});
@@ -12173,6 +12209,10 @@ export class PrintLayerOverlayController {
 
     this.btnLoadCenter = document.getElementById('btn-load-center-layers');
     this.layersListEl = document.getElementById('print-layers-list');
+
+    window.addEventListener('jhm:datasets-mode', (e) => {
+      this.requestedDatasets = Array.isArray(e.detail) ? e.detail : null;
+    });
   }
 
   async initialize() {
@@ -12222,6 +12262,9 @@ export class PrintLayerOverlayController {
           } else {
             this.pmtilesAdapter.hide(layer.id);
             this.activeLayers.delete(layer.id);
+            if (Array.isArray(this.requestedDatasets) && this.requestedDatasets.includes('ALL')) {
+              this.requestedDatasets = null;
+            }
             updateActiveLayersBadge(this.activeLayers.size);
             this.statusEl.textContent = `レイヤー解除 (残り${this.activeLayers.size}件表示中)`;
           }
@@ -12950,7 +12993,7 @@ const ATTRIBUTION_LINES = [
 /**
  * 右下に「出典クレジット」とその上段に「[再DL用QR] [パラメータ枠] [トップ用QR]」を描画する
  */
-export function drawQrAndAttribution(
+export async function drawQrAndAttribution(
   ctx,
   outW,
   outH,
@@ -13020,7 +13063,7 @@ export function drawQrAndAttribution(
 
   // 2. 中央: パラメータ表記枠 ＋ 3. 左端: 再DL用QRコード
   if (reDownloadMeta?.fullUrl) {
-    drawReDownloadParamAndQr(ctx, {
+    await drawReDownloadParamAndQr(ctx, {
       outW,
       safeMargin,
       fontSize,
@@ -13216,7 +13259,7 @@ export function drawLabeledQrCard(
   ctx.textAlign = 'left';
 }
 
-export function drawReDownloadParamAndQr(
+export async function drawReDownloadParamAndQr(
   ctx,
   {
     outW,
@@ -13274,7 +13317,7 @@ export function drawReDownloadParamAndQr(
     ctx.fillText(line, paramBoxX + pPad, ty, paramBoxW - pPad * 2);
   });
 
-  const reDlMatrix = generateQrMatrix(reDownloadMeta.fullUrl);
+  const reDlMatrix = await generateQrMatrix(reDownloadMeta.fullUrl);
   if (reDlMatrix) {
     const reDlQrX = Math.max(safeMargin, paramBoxX - gapBetween - qrCardW);
     const quietPad = Math.max(4, Math.round(qrSize * 0.06));
@@ -13436,6 +13479,21 @@ import { triggerDownload } from './print-pdf.js';
 import { buildReDownloadMeta, resolveApiPaperSpec } from './print-api-params.js';
 import { renderQrDataUrl } from './dl-share-helpers.js';
 
+function setImageSrcAndWait(imgEl, dataUrl) {
+  return new Promise((resolve) => {
+    if (!dataUrl) {
+      resolve(false);
+      return;
+    }
+    imgEl.onload = () => resolve(true);
+    imgEl.onerror = () => resolve(false);
+    imgEl.src = dataUrl;
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
+      resolve(true);
+    }
+  });
+}
+
 export function createPrintShareModalController() {
   const overlay = document.createElement('div');
   overlay.id = 'print-share-modal-overlay';
@@ -13522,23 +13580,23 @@ export function createPrintShareModalController() {
   });
 
   return {
-    open({ fileName, outW, outH, lat, lng, S, R, fmt = 'pdf', datasets = null }) {
+    async open({ fileName, outW, outH, lat, lng, S, R, fmt = 'pdf', datasets = null }) {
       currentParams = { lat, lng, S, R, datasets };
       fileInfoEl.textContent = `保存ファイル: ${fileName} (${outW}×${outH}px)`;
       fmtSelect.value = ['pdf', 'png', 'jpg'].includes(fmt) ? fmt : 'pdf';
       refreshUrl();
 
-      const pdfMeta = buildReDownloadMeta({ lat, lng, S, R, fmt: 'pdf', datasets, auto: true });
-      const rendered = renderQrDataUrl(pdfMeta.fullUrl, 340, 24);
-      if (rendered) {
-        currentQrCanvas = rendered.canvas;
-        qrImg.src = rendered.dataUrl;
-      }
-
       dsNoteEl.textContent =
         Array.isArray(datasets) && datasets.length > 0
           ? `※選択カテゴリ (${datasets.join(', ')}) ＋避難施設・伝承碑・緊急輸送道路の自動重ね合わせ条件でリンクを生成しています。`
           : '※指定範囲内の代表ハザードレイヤーを自動重ね合わせする標準リンクを生成しています。';
+
+      const pdfMeta = buildReDownloadMeta({ lat, lng, S, R, fmt: 'pdf', datasets, auto: true });
+      const rendered = await renderQrDataUrl(pdfMeta.fullUrl, 340, 24);
+      if (rendered) {
+        currentQrCanvas = rendered.canvas;
+        await setImageSrcAndWait(qrImg, rendered.dataUrl);
+      }
 
       overlay.classList.remove('hidden');
     },
@@ -13554,13 +13612,14 @@ export function createPrintShareModalController() {
 // public/viewer/print/qr-encoder.js
 // Standard ISO/IEC 18004 QR Code matrix generator backed by qrcode-generator (MIT)
 
-import qrcode from '../vendor/qrcode.mjs';
+import { loadQrCodeLib } from '../vendor/qrcode.mjs';
 
-export function generateQrMatrix(text) {
+export async function generateQrMatrix(text) {
   const payload = String(text ?? '');
   if (!payload) return null;
 
   try {
+    const qrcode = await loadQrCodeLib();
     // TypeNumber = 0 (自動最適バージョン選択), ErrorCorrectionLevel = 'M'
     const qr = qrcode(0, 'M');
     qr.addData(payload, 'Byte');
@@ -15616,31 +15675,45 @@ export const { Protocol, PMTiles } = window.pmtiles;
 
 import { getVendorBaseCandidates } from './vendor-origins.js';
 
-const candidates =
-  window.location.hostname === 'localhost' ||
-  window.location.hostname === '127.0.0.1' ||
-  window.location.hostname === '[::1]'
+let cachedQrcode = null;
+let loadingPromise = null;
+
+export async function loadQrCodeLib() {
+  if (cachedQrcode) return cachedQrcode;
+  if (loadingPromise) return loadingPromise;
+
+  const isLocal =
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1' ||
+    window.location.hostname === '[::1]';
+
+  const candidates = isLocal
     ? ['/lib/vendor', ...getVendorBaseCandidates()]
     : getVendorBaseCandidates();
 
-let mod = null;
-let lastErr = null;
+  loadingPromise = (async () => {
+    let lastErr = null;
+    for (const base of candidates) {
+      try {
+        const mod = await import(`${base}/qrcode.mjs`);
+        const lib = mod.default || mod;
+        if (typeof lib === 'function') {
+          cachedQrcode = lib;
+          return lib;
+        }
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    throw lastErr || new Error('Failed to load qrcode.mjs from all vendor mirrors');
+  })().finally(() => {
+    loadingPromise = null;
+  });
 
-for (const base of candidates) {
-  try {
-    mod = await import(`${base}/qrcode.mjs`);
-    break;
-  } catch (err) {
-    lastErr = err;
-  }
+  return loadingPromise;
 }
 
-if (!mod) {
-  throw lastErr || new Error('Failed to load qrcode.mjs from all vendor mirrors');
-}
-
-const qrcode = mod.default || mod;
-export default qrcode;
+export default loadQrCodeLib;
 
 ```
 

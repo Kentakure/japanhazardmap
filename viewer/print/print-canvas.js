@@ -21,7 +21,7 @@ export {
 /**
  * 地図Canvasから赤枠内の領域を指定倍率で切り出し、縮尺・凡例・QRコード・出典を描画する
  */
-export function renderPrintFrameToCanvas({
+export async function renderPrintFrameToCanvas({
   mapCanvas,
   frameEl,
   multiplier,
@@ -75,7 +75,7 @@ export function renderPrintFrameToCanvas({
       : null;
 
   drawPrintScaleBar(ctx, outW, outH, safeMargin, metersPerOutputPixel, legendBounds);
-  drawQrAndAttribution(ctx, outW, outH, safeMargin, qrImage, reDownloadMeta);
+  await drawQrAndAttribution(ctx, outW, outH, safeMargin, qrImage, reDownloadMeta);
 
   return { outCanvas, outW, outH };
 }

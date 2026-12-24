@@ -69,7 +69,7 @@ export function drawLabeledQrCard(
   ctx.textAlign = 'left';
 }
 
-export function drawReDownloadParamAndQr(
+export async function drawReDownloadParamAndQr(
   ctx,
   {
     outW,
@@ -127,7 +127,7 @@ export function drawReDownloadParamAndQr(
     ctx.fillText(line, paramBoxX + pPad, ty, paramBoxW - pPad * 2);
   });
 
-  const reDlMatrix = generateQrMatrix(reDownloadMeta.fullUrl);
+  const reDlMatrix = await generateQrMatrix(reDownloadMeta.fullUrl);
   if (reDlMatrix) {
     const reDlQrX = Math.max(safeMargin, paramBoxX - gapBetween - qrCardW);
     const quietPad = Math.max(4, Math.round(qrSize * 0.06));

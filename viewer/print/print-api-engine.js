@@ -2,6 +2,7 @@
 
 import { loadCatalog, loadAllDatasets } from '../catalog/catalog.js';
 import { getJSTCptTs } from '../catalog/getJST.js';
+import { loadQrCodeLib } from '../vendor/qrcode.mjs';
 import { triggerDownload, buildSinglePagePdfFromJpeg } from './print-pdf.js';
 import {
   resolveApiPaperSpec,
@@ -64,12 +65,14 @@ export async function generateHazardMapDocument({
   const normalizedFmt = normalizeOutputFormat(format);
   const radiusMeters = normalizeRadiusMeters(R, 500);
   const metrics = computePaperViewportMetrics(lat, lng, radiusMeters, paperSpec);
+  const dsArray = allowedDatasets ? Array.from(allowedDatasets) : null;
   const reDownloadMeta = buildReDownloadMeta({
     lat,
     lng,
     S: paperSpec.key,
     R: radiusMeters,
     fmt: 'pdf', // 地図印字用QR・URLはコンビニ印刷に最適なPDF版に固定
+    datasets: dsArray,
   });
 
   onProgress(8, 'カタログと背景地図スタイルを準備しています...');
@@ -89,7 +92,8 @@ export async function generateHazardMapDocument({
       basemapId,
     });
 
-    const [catalogData, allDatasets, qrImage, spriteBundle] = await Promise.all([
+    const [, catalogData, allDatasets, qrImage, spriteBundle] = await Promise.all([
+      loadQrCodeLib().catch(() => null),
       loadCatalog().catch(() => ({ dictionary: {}, municipalities: {} })),
       loadAllDatasets().catch(() => []),
       preloadPrintQrImage(),
@@ -123,28 +127,30 @@ export async function generateHazardMapDocument({
       ? collectVisibleCodeListRanksInFrame(map, hostEl, activeLayers)
       : null;
 
-    const { outCanvas, outW, outH } = await new Promise((resolve) => {
+    await new Promise((resolve) => {
+      const timer = setTimeout(resolve, 400);
       map.once('render', () => {
-        const mapCanvas = map.getCanvas();
-        const metersPerOutputPixel = metrics.metersPerCssPx / multiplier;
-        resolve(
-          renderPrintFrameToCanvas({
-            mapCanvas,
-            frameEl: hostEl,
-            multiplier: 1,
-            drawLegend,
-            activeLayers,
-            qrImage,
-            visibleSpriteIds,
-            visibleLayerIds,
-            visibleCodeListRanks,
-            spriteBundle,
-            metersPerOutputPixel,
-            reDownloadMeta,
-          }),
-        );
+        clearTimeout(timer);
+        resolve();
       });
       map.triggerRepaint();
+    });
+
+    const mapCanvas = map.getCanvas();
+    const metersPerOutputPixel = metrics.metersPerCssPx / multiplier;
+    const { outCanvas, outW, outH } = await renderPrintFrameToCanvas({
+      mapCanvas,
+      frameEl: hostEl,
+      multiplier: 1,
+      drawLegend,
+      activeLayers,
+      qrImage,
+      visibleSpriteIds,
+      visibleLayerIds,
+      visibleCodeListRanks,
+      spriteBundle,
+      metersPerOutputPixel,
+      reDownloadMeta,
     });
 
     onProgress(94, `${normalizedFmt.toUpperCase()} ファイルをエンコードしています...`);

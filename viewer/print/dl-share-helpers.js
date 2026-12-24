@@ -32,8 +32,8 @@ export function syncHistoryToReDownloadState({ lat, lng, S, R, fmt, datasets = n
   }
 }
 
-export function renderQrDataUrl(urlText, totalPx = 360, marginPx = 28) {
-  const matrix = generateQrMatrix(urlText);
+export async function renderQrDataUrl(urlText, totalPx = 360, marginPx = 28) {
+  const matrix = await generateQrMatrix(urlText);
   if (!matrix) return null;
   const canvas = document.createElement('canvas');
   canvas.width = totalPx;

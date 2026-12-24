@@ -73,7 +73,7 @@ async function init() {
     frameCtrl,
     progressCtrl,
     layerController,
-    onExportCompleted: (info) => {
+    onExportCompleted: async (info) => {
       manualPanelCtrl?.syncFromCurrentFrame(
         info.lat,
         info.lng,
@@ -82,7 +82,7 @@ async function init() {
         info.fmt,
         info.datasets,
       );
-      shareModalCtrl.open(info);
+      await shareModalCtrl.open(info);
     },
   });
 

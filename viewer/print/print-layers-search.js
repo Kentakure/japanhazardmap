@@ -22,6 +22,7 @@ export function bindPrintLayerSearchEvents(controller) {
           try {
             const circleGeoJSON = createCircleGeoJSON(lon, lat, 500);
             const circleBBox = getCircleBBox(circleGeoJSON);
+            controller.requestedDatasets = ['ALL'];
 
             controller.map.flyTo({
               center: [lon, lat],
@@ -52,6 +53,7 @@ export function bindPrintLayerSearchEvents(controller) {
       controller.btnLoadCenter.textContent = '赤枠内のレイヤーを検索中...';
 
       try {
+        controller.requestedDatasets = ['ALL'];
         const frameBBox = getPrintFrameBBox(controller.map, controller.frameEl);
         await controller._loadLayersForBBox(frameBBox, (matchedMunis) => {
           const muniNames = matchedMunis

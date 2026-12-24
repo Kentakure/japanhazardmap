@@ -95,20 +95,25 @@ export function mountShareAndManualControls(cardEl, linksEl) {
   });
 
   return {
-    showSharePanel({ lat, lng, S, R, fmt = 'pdf', datasets = null }) {
+    async showSharePanel({ lat, lng, S, R, fmt = 'pdf', datasets = null }) {
       currentCoords = { lat, lng, S, R, datasets };
       fmtSelect.value = ['pdf', 'png', 'jpg'].includes(fmt) ? fmt : 'pdf';
       refreshShareUrl();
+      manualCtrl.writeValues({ lat, lng, S, R, fmt: fmtSelect.value, datasets });
 
       const pdfMeta = buildReDownloadMeta({ lat, lng, S, R, fmt: 'pdf', datasets, auto: true });
-      const rendered = renderQrDataUrl(pdfMeta.fullUrl, 360, 28);
+      const rendered = await renderQrDataUrl(pdfMeta.fullUrl, 360, 28);
       if (rendered) {
         currentQrCanvas = rendered.canvas;
-        qrImg.src = rendered.dataUrl;
+        await new Promise((resolve) => {
+          qrImg.onload = resolve;
+          qrImg.onerror = resolve;
+          qrImg.src = rendered.dataUrl;
+          if (qrImg.complete && qrImg.naturalWidth > 0) resolve();
+        });
       }
 
       shareBox.classList.remove('hidden');
-      manualCtrl.writeValues({ lat, lng, S, R, fmt: fmtSelect.value, datasets });
     },
   };
 }

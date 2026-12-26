@@ -110,7 +110,7 @@ export async function renderTopbarWorkspaceLinks(topbar) {
       orgLink.rel = 'noopener noreferrer';
       orgLink.dataset.wsLink = 'github-org';
       orgLink.className = 'topbar-github-link';
-      orgLink.textContent = `🐙 GitHub (${ws.accountName || 'Releases'})`;
+      orgLink.textContent = `🐙GitHub (${ws.accountName || 'Releases'})🐱`;
       orgLink.title = 'GitHub Releases 公開データ一覧';
       rightBox.appendChild(orgLink);
     }

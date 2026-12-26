@@ -1,10 +1,17 @@
 // public/viewer/citizen/about-modal.js
 
-const DOCS_ARCHIVE_URL = ['https://', 'japanhazardmap', '.github.io/docs/'].join('');
+const SUGIHARA_PHOTO_URL = [
+  'https://',
+  'japanhazardmap',
+  '.github.io/docs/assets/sugihara-yasuhiro-2009.jpg',
+].join('');
+
 const HINO_PDF_URL = [
   'https://',
   'www.town.shiga-hino.lg.jp/cmsfiles/contents/0000000/785/no.576-13.pdf',
 ].join('');
+
+const DOCS_ARCHIVE_URL = ['https://', 'japanhazardmap', '.github.io/docs/'].join('');
 
 function buildAboutModalElement() {
   const overlay = document.createElement('div');
@@ -46,6 +53,14 @@ function buildAboutModalElement() {
           <li>
             <strong>故 杉原康弘 先生</strong>（元陸上自衛隊 第1空挺団隊員 / 元全日本空挺同志会 京滋支部長）—
             大学在学中の卒業研究の最中にご逝去されるまで、研究と志を温かく応援してくださいました（<a href="${HINO_PDF_URL}" target="_blank" rel="noopener noreferrer">関連資料：広報ひの 2008年7月号 ↗</a>）。
+            <figure class="jhm-mentor-figure">
+              <a href="${SUGIHARA_PHOTO_URL}" target="_blank" rel="noopener noreferrer" title="クリックして拡大表示">
+                <img src="${SUGIHARA_PHOTO_URL}" alt="平成21年10月24日 天皇陛下御即位二十年をお祝いする滋賀県民の集いにて、故 杉原康弘 先生と開発者" loading="lazy" />
+              </a>
+              <figcaption>
+                平成21年（2009年）10月24日「天皇陛下御即位二十年をお祝いする滋賀県民の集い」（栗東芸術文化会館さきら）にて、生前の故 杉原康弘 先生（左）と開発者（右）。※画像クリックで拡大
+              </figcaption>
+            </figure>
           </li>
           <li>
             <strong>故 西澤弘太郎 先生</strong>（元 西梅田こころとからだのクリニック 院長）—

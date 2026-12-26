@@ -81,28 +81,40 @@ export function injectDrawerHeaderButtons(drawer, btnDrawerClose) {
   header.appendChild(actions);
 }
 
+function sortTopbarRightItems(rightBox) {
+  const aboutBtn = rightBox.querySelector('#btn-about-site');
+  const msabDlBtn = rightBox.querySelector('#btn-msab-bulk-dl');
+  const orgLink = rightBox.querySelector('[data-ws-link="github-org"]');
+  const closeBtn = rightBox.querySelector('#btn-topbar-close');
+  const navLinks = Array.from(rightBox.querySelectorAll('a.topbar-nav-link'));
+
+  const ordered = [aboutBtn, msabDlBtn, orgLink, ...navLinks, closeBtn].filter(Boolean);
+  for (const el of ordered) {
+    rightBox.appendChild(el);
+  }
+}
+
 export async function renderTopbarWorkspaceLinks(topbar) {
   rewriteMirrorNavLinks(document);
   initAboutSiteModal(topbar);
 
   const rightBox = topbar?.querySelector('.topbar-right');
-  if (!rightBox || rightBox.querySelector('[data-ws-link="github-org"]')) return;
+  if (!rightBox) return;
 
-  const ws = await getWorkspaceViewerConfig();
-  if (!ws?.githubReleasesRoot) return;
-
-  const orgLink = document.createElement('a');
-  orgLink.href = ws.githubReleasesRoot;
-  orgLink.target = '_blank';
-  orgLink.rel = 'noopener noreferrer';
-  orgLink.dataset.wsLink = 'github-org';
-  orgLink.textContent = `GitHub (${ws.accountName || 'Releases'})`;
-  orgLink.title = 'GitHub Releases 公開データ一覧';
-
-  const closeBtn = rightBox.querySelector('#btn-topbar-close');
-  if (closeBtn) {
-    rightBox.insertBefore(orgLink, closeBtn);
-  } else {
-    rightBox.appendChild(orgLink);
+  if (!rightBox.querySelector('[data-ws-link="github-org"]')) {
+    const ws = await getWorkspaceViewerConfig();
+    if (ws?.githubReleasesRoot) {
+      const orgLink = document.createElement('a');
+      orgLink.href = ws.githubReleasesRoot;
+      orgLink.target = '_blank';
+      orgLink.rel = 'noopener noreferrer';
+      orgLink.dataset.wsLink = 'github-org';
+      orgLink.className = 'topbar-github-link';
+      orgLink.textContent = `🐙 GitHub (${ws.accountName || 'Releases'})`;
+      orgLink.title = 'GitHub Releases 公開データ一覧';
+      rightBox.appendChild(orgLink);
+    }
   }
+
+  sortTopbarRightItems(rightBox);
 }

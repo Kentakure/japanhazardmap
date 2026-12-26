@@ -8,15 +8,34 @@
   gap: 6px 10px;
 }
 
-.topbar-right a {
+.topbar-right a.topbar-nav-link {
   color: #93c5fd;
   font-size: 12px;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.topbar-right a:hover {
+.topbar-right a.topbar-nav-link:hover {
   text-decoration: underline;
+}
+
+.topbar-right a.topbar-github-link {
+  display: inline-flex;
+  align-items: center;
+  background: #334155;
+  color: #f8fafc;
+  border: 1px solid #64748b;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: bold;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.topbar-right a.topbar-github-link:hover {
+  background: #475569;
+  text-decoration: none;
 }
 
 #btn-topbar-close {
@@ -54,11 +73,12 @@
   .topbar-right {
     width: 100%;
     margin-left: 0;
-    gap: 8px 12px;
-    padding-top: 2px;
+    gap: 6px 10px;
+    padding-top: 4px;
+    border-top: 1px solid #334155;
   }
 
-  .topbar-right a {
+  .topbar-right a.topbar-nav-link {
     white-space: normal;
   }
 

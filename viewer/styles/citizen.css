@@ -2,6 +2,7 @@
 @import './citizen-popup.css';
 @import './citizen-drawer.css';
 @import './citizen-topbar-responsive.css';
+@import './about-modal.css';
 
 * {
   box-sizing: border-box;

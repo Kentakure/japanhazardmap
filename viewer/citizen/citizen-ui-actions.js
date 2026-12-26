@@ -2,6 +2,7 @@
 
 import { getWorkspaceViewerConfig } from '../catalog/ws-paths-client.js';
 import { isKentakureMirrorHost } from '../catalog/mirror-url-resolver.js';
+import { initAboutSiteModal } from './about-modal.js';
 
 const MIRROR_SITE_PREFIX = '/japanhazardmap';
 const VIEWER_ROOT_PATHS = ['/', '/japanhazardmap/dl/', '/japanhazardmap/print/', '/japanhazardmap/MSAB-PD/', '/japanhazardmap/layers/', '/japanhazardmap/none/'];
@@ -82,6 +83,7 @@ export function injectDrawerHeaderButtons(drawer, btnDrawerClose) {
 
 export async function renderTopbarWorkspaceLinks(topbar) {
   rewriteMirrorNavLinks(document);
+  initAboutSiteModal(topbar);
 
   const rightBox = topbar?.querySelector('.topbar-right');
   if (!rightBox || rightBox.querySelector('[data-ws-link="github-org"]')) return;

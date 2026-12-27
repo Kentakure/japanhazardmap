@@ -6,7 +6,7 @@ import { applyPastedReDownloadText } from './dl-share-helpers.js';
 
 function attachEmptyCoordDemoHandler(inputEl, demoValue) {
   if (!inputEl) return;
-  let wasEmptyBeforePointer = false;
+  let wasEmptyBeforeAction = false;
   const formattedDemo = formatCoord6(demoValue);
 
   inputEl.addEventListener('keydown', (e) => {
@@ -17,15 +17,20 @@ function attachEmptyCoordDemoHandler(inputEl, demoValue) {
     }
   });
 
-  inputEl.addEventListener('pointerdown', () => {
-    wasEmptyBeforePointer = inputEl.value.trim() === '';
-  });
+  const recordEmptyState = () => {
+    wasEmptyBeforeAction = inputEl.value.trim() === '';
+  };
+  inputEl.addEventListener('pointerdown', recordEmptyState);
+  inputEl.addEventListener('mousedown', recordEmptyState);
 
   inputEl.addEventListener('input', () => {
-    if (wasEmptyBeforePointer && (inputEl.value === '1' || inputEl.value === '-1')) {
+    if (!wasEmptyBeforeAction) return;
+    const raw = inputEl.value.trim();
+    const num = Number(raw);
+    if (raw !== '' && Number.isFinite(num) && Math.abs(num) <= 1) {
       inputEl.value = formattedDemo;
     }
-    wasEmptyBeforePointer = false;
+    wasEmptyBeforeAction = false;
   });
 }
 

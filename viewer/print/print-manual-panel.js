@@ -55,7 +55,8 @@ export function mountPrintManualParamsPanel({
     const paperSpec = resolveApiPaperSpec(raw.S) || resolveApiPaperSpec('A3L');
     const radiusMeters = normalizeRadiusMeters(raw.R, 500);
     const fmt = raw.fmt === 'jpg' ? 'jpeg' : raw.fmt;
-    const dsList = normalizeDatasetList(raw.datasets);
+    const parsedDs = normalizeDatasetList(raw.datasets);
+    const dsList = parsedDs.length > 0 ? parsedDs : ['ALL'];
 
     // 1. 用紙ラジオボタンと保存形式を同期（赤枠のアスペクト比が即座に更新される）
     const radio = document.querySelector(`input[name="paper"][value="${paperSpec.key}"]`);

@@ -83,7 +83,7 @@ export function buildManualParamsDetails({
             <option value="jpg">JPEG (.jpg)</option>
           </select>
         </label>
-        <label>対象カテゴリ (datasets・任意)<input id="${prefix}-datasets" type="text" placeholder="例: flood または A31a,A33" /></label>
+        <label>対象カテゴリ (datasets・任意)<input id="${prefix}-datasets" type="text" placeholder="空欄時は ALL（例: flood または A31a,A33）" /></label>
       </div>
       <div class="dl-manual-actions">${previewHtml}<button type="submit" class="dl-manual-submit">${submitLabel}</button></div>
     </form>
@@ -102,13 +102,14 @@ export function buildManualParamsDetails({
     form: details.querySelector(`#${prefix}-form`),
     previewBtn: includePreviewBtn ? details.querySelector(`#${prefix}-preview-btn`) : null,
     readValues() {
+      const rawDs = document.getElementById(`${prefix}-datasets`).value.trim();
       return {
         lat: document.getElementById(`${prefix}-lat`).value,
         lng: document.getElementById(`${prefix}-lng`).value,
         S: document.getElementById(`${prefix}-s`).value,
         R: document.getElementById(`${prefix}-r`).value,
         fmt: document.getElementById(`${prefix}-fmt`).value,
-        datasets: document.getElementById(`${prefix}-datasets`).value,
+        datasets: rawDs || 'ALL',
       };
     },
     writeValues({ lat, lng, S, R, fmt = 'pdf', datasets = null }) {

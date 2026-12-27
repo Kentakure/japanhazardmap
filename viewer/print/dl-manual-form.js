@@ -63,8 +63,8 @@ export function buildManualParamsDetails({
     <textarea id="${prefix}-paste-box" rows="2" placeholder="例（柏原市・安堂駅）: lat=${demoLatStr} lng=${demoLngStr} S=A3L R=500 fmt=pdf を貼り付けて自動反映" style="width:100%;margin-bottom:8px;padding:6px 8px;font-family:monospace;font-size:11.5px;border-radius:4px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"></textarea>
     <form id="${prefix}-form" class="dl-manual-form">
       <div class="dl-manual-grid">
-        <label>緯度 (lat)<input id="${prefix}-lat" type="number" step="0.0001" min="-90" max="90" required placeholder="${demoLatStr}" /></label>
-        <label>経度 (lng)<input id="${prefix}-lng" type="number" step="0.0001" min="-180" max="180" required placeholder="${demoLngStr}" /></label>
+        <label>緯度 (lat)<input id="${prefix}-lat" type="number" step="0.000001" min="-90" max="90" required placeholder="${demoLatStr}" /></label>
+        <label>経度 (lng)<input id="${prefix}-lng" type="number" step="0.000001" min="-180" max="180" required placeholder="${demoLngStr}" /></label>
         <label>用紙・向き (S)
           <select id="${prefix}-s">
             <option value="A3L" selected>A3L (A3横長)</option>
@@ -114,7 +114,7 @@ export function buildManualParamsDetails({
         S: document.getElementById(`${prefix}-s`).value,
         R: document.getElementById(`${prefix}-r`).value,
         fmt: document.getElementById(`${prefix}-fmt`).value,
-        datasets: rawDs || 'ALL',
+        datasets: rawDs || null,
         pin: pinEl ? Boolean(pinEl.checked) : true,
       };
     },

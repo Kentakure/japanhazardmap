@@ -29,7 +29,6 @@ async function init() {
   const progressBar = document.getElementById('progress-bar');
   const statusEl = document.getElementById('dl-status');
 
-  const shareCtrl = mountShareAndManualControls(cardEl, linksEl);
   const isIosSafariPdf = (fmt) => isAppleTouchDevice() && fmt === 'pdf';
 
   const updateProgress = (pct, msg) => {
@@ -67,6 +66,31 @@ async function init() {
       btnEl.textContent = '📥 もう一度ダウンロードする';
     }
   };
+
+  const shareCtrl = mountShareAndManualControls(cardEl, linksEl, {
+    onManualSubmit: async (_vals, meta) => {
+      try {
+        const nextParams = parseHazardMapApiParams(new URLSearchParams(meta.query));
+        if (!nextParams) return;
+        cardEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        await runApiParamsMode({
+          apiParams: nextParams,
+          badgeEl,
+          titleEl,
+          descEl,
+          specBoxEl,
+          btnEl,
+          statusEl,
+          shareCtrl,
+          updateProgress,
+          applyCompletedState,
+        });
+      } catch (err) {
+        progressWrap.classList.add('active');
+        statusEl.textContent = `パラメータエラー: ${err.message}`;
+      }
+    },
+  });
 
   let apiParams = null;
   try {
@@ -148,7 +172,6 @@ async function init() {
       (pos) => {
         const lat = Number(pos?.coords?.latitude);
         const lng = Number(pos?.coords?.longitude);
-        // (0, 0) など不正な初期値が返された場合はデモ地点へフォールバック
         if (
           !Number.isFinite(lat) ||
           !Number.isFinite(lng) ||

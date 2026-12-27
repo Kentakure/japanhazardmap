@@ -18,9 +18,10 @@ export function mountPrintManualParamsPanel({
   layerController,
   onTriggerExport,
 }) {
+  const coordsBox = document.getElementById('frame-center-coords-box');
   const legendLabel = document.getElementById('chk-draw-legend')?.closest('label');
   const printTabPanel = document.getElementById('tab-panel-print');
-  const hostSection = legendLabel?.parentElement || printTabPanel;
+  const hostSection = coordsBox?.parentElement || legendLabel?.parentElement || printTabPanel;
   if (!hostSection) return null;
 
   const manualCtrl = buildManualParamsDetails({
@@ -57,8 +58,9 @@ export function mountPrintManualParamsPanel({
     const fmt = raw.fmt === 'jpg' ? 'jpeg' : raw.fmt;
     const parsedDs = normalizeDatasetList(raw.datasets);
     const dsList = parsedDs.length > 0 ? parsedDs : ['ALL'];
+    const shouldPin = raw.pin !== false;
 
-    // 1. 用紙ラジオボタンと保存形式を同期（赤枠のアスペクト比が即座に更新される）
+    // 1. 用紙ラジオボタン・保存形式・押しピンチェックボックスを同期
     const radio = document.querySelector(`input[name="paper"][value="${paperSpec.key}"]`);
     if (radio && !radio.checked) {
       radio.checked = true;
@@ -67,6 +69,11 @@ export function mountPrintManualParamsPanel({
     if (formatSelect && [...formatSelect.options].some((o) => o.value === fmt)) {
       formatSelect.value = fmt;
     }
+    const drawPinChk = document.getElementById('chk-draw-center-pin');
+    if (drawPinChk && drawPinChk.checked !== shouldPin) {
+      drawPinChk.checked = shouldPin;
+      drawPinChk.dispatchEvent(new Event('change', { bubbles: true }));
+    }
 
     manualCtrl.writeValues({
       lat,
@@ -74,7 +81,8 @@ export function mountPrintManualParamsPanel({
       S: paperSpec.key,
       R: radiusMeters,
       fmt: raw.fmt,
-      datasets: dsList,
+      datasets: parsedDs,
+      pin: shouldPin,
     });
 
     // 2. 赤枠サイズに合わせてズームレベルを逆算し地図中心を移動（URL遷移なし）
@@ -120,13 +128,13 @@ export function mountPrintManualParamsPanel({
       await onTriggerExport();
     } else {
       const meta = buildReDownloadMeta({ ...manualCtrl.readValues(), auto: true });
-      window.location.href = meta.fullUrl;
+      window.location.assign(`${window.location.pathname}?${meta.query}`);
     }
   });
 
   return {
-    syncFromCurrentFrame(lat, lng, paperKey, radiusMeters, fmt, datasets = null) {
-      manualCtrl.writeValues({ lat, lng, S: paperKey, R: radiusMeters, fmt, datasets });
+    syncFromCurrentFrame(lat, lng, paperKey, radiusMeters, fmt, datasets = null, pin = true) {
+      manualCtrl.writeValues({ lat, lng, S: paperKey, R: radiusMeters, fmt, datasets, pin });
     },
   };
 }

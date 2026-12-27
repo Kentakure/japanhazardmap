@@ -12,7 +12,7 @@ import { buildManualParamsDetails } from './dl-manual-form.js';
 
 export { syncHistoryToReDownloadState, renderQrDataUrl };
 
-export function mountShareAndManualControls(cardEl, linksEl) {
+export function mountShareAndManualControls(cardEl, linksEl, { onManualSubmit = null } = {}) {
   mountInAppBrowserBanner(cardEl);
 
   const shareBox = document.createElement('div');
@@ -88,10 +88,15 @@ export function mountShareAndManualControls(cardEl, linksEl) {
     }
   });
 
-  manualCtrl.form.addEventListener('submit', (e) => {
+  manualCtrl.form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const meta = buildReDownloadMeta({ ...manualCtrl.readValues(), auto: true });
-    window.location.href = meta.fullUrl;
+    const vals = manualCtrl.readValues();
+    const meta = buildReDownloadMeta({ ...vals, auto: true });
+    if (typeof onManualSubmit === 'function') {
+      await onManualSubmit(vals, meta);
+    } else {
+      window.location.assign(`${window.location.pathname}?${meta.query}`);
+    }
   });
 
   return {

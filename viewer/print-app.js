@@ -127,6 +127,7 @@ async function init() {
         info.R,
         info.fmt,
         info.datasets,
+        info.pin,
       );
       await shareModalCtrl.open(info);
     },

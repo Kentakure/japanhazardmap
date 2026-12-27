@@ -47,5 +47,5 @@ export function buildStrengthsSectionHtml() {
   ).join('');
   return `<h3>Background &amp; Key Features / 開発の背景と主な特徴・強み</h3>
     <ul>${list}</ul>
-    <p><a href="${DOCS_BASE}/guide/" target="_blank" rel="noopener noreferrer">User Guide / 操作ガイド ↗</a> | <a href="${DOCS_BASE}/" target="_blank" rel="noopener noreferrer">FY2016 Thesis Archive / 卒業研究資料 ↗</a></p>`;
+    <p><a href="${DOCS_BASE}/guide/" target="_blank" rel="noopener noreferrer">User Guide / 操作ガイド ↗</a> | <a href="${DOCS_BASE}/samples/" target="_blank" rel="noopener noreferrer">Output Samples / 出力サンプル ↗</a> | <a href="${DOCS_BASE}/" target="_blank" rel="noopener noreferrer">FY2016 Thesis Archive / 卒業研究資料 ↗</a></p>`;
 }

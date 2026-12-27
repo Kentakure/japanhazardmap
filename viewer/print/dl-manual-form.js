@@ -1,7 +1,33 @@
 // public/viewer/print/dl-manual-form.js
 
+import { DEMO_LOCATION } from '../citizen/citizen-geo.js';
 import { formatCoord6, normalizeDatasetList } from './print-api-params.js';
 import { applyPastedReDownloadText } from './dl-share-helpers.js';
+
+function attachEmptyCoordDemoHandler(inputEl, demoValue) {
+  if (!inputEl) return;
+  let wasEmptyBeforePointer = false;
+  const formattedDemo = formatCoord6(demoValue);
+
+  inputEl.addEventListener('keydown', (e) => {
+    if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && inputEl.value.trim() === '') {
+      e.preventDefault();
+      inputEl.value = formattedDemo;
+      inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+
+  inputEl.addEventListener('pointerdown', () => {
+    wasEmptyBeforePointer = inputEl.value.trim() === '';
+  });
+
+  inputEl.addEventListener('input', () => {
+    if (wasEmptyBeforePointer && (inputEl.value === '1' || inputEl.value === '-1')) {
+      inputEl.value = formattedDemo;
+    }
+    wasEmptyBeforePointer = false;
+  });
+}
 
 export function buildManualParamsDetails({
   prefix = 'manual',
@@ -15,6 +41,9 @@ export function buildManualParamsDetails({
   details.className = 'dl-manual-box';
   details.open = openByDefault;
 
+  const demoLatStr = formatCoord6(DEMO_LOCATION.lat);
+  const demoLngStr = formatCoord6(DEMO_LOCATION.lng);
+
   const desc =
     descriptionHtml ||
     '出力地図の右下枠 <strong>【re-download parameters】</strong> に印字された項目（<code>lat</code> / <code>lng</code> / <code>S</code> / <code>R</code> / <code>fmt</code>）を入力、またはカメラ文字認識でコピーした文面を貼り付けると再現できます（緯度経度は小数点第6位まで対応・第7位以上は自動丸め）。';
@@ -26,11 +55,11 @@ export function buildManualParamsDetails({
   details.innerHTML = `
     <summary>${summaryText}</summary>
     <p class="dl-share-note" style="margin:6px 0 8px;">${desc}</p>
-    <textarea id="${prefix}-paste-box" rows="2" placeholder="例（柏原市・安堂駅）: lat=34.581217 lng=135.626024 S=A3L R=500 fmt=pdf を貼り付けて自動反映" style="width:100%;margin-bottom:8px;padding:6px 8px;font-family:monospace;font-size:11.5px;border-radius:4px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"></textarea>
+    <textarea id="${prefix}-paste-box" rows="2" placeholder="例（柏原市・安堂駅）: lat=${demoLatStr} lng=${demoLngStr} S=A3L R=500 fmt=pdf を貼り付けて自動反映" style="width:100%;margin-bottom:8px;padding:6px 8px;font-family:monospace;font-size:11.5px;border-radius:4px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"></textarea>
     <form id="${prefix}-form" class="dl-manual-form">
       <div class="dl-manual-grid">
-        <label>緯度 (lat)<input id="${prefix}-lat" type="number" step="any" required placeholder="34.581217" /></label>
-        <label>経度 (lng)<input id="${prefix}-lng" type="number" step="any" required placeholder="135.626024" /></label>
+        <label>緯度 (lat)<input id="${prefix}-lat" type="number" step="0.0001" min="-90" max="90" required placeholder="${demoLatStr}" /></label>
+        <label>経度 (lng)<input id="${prefix}-lng" type="number" step="0.0001" min="-180" max="180" required placeholder="${demoLngStr}" /></label>
         <label>用紙・向き (S)
           <select id="${prefix}-s">
             <option value="A3L" selected>A3L (A3横長)</option>
@@ -54,6 +83,11 @@ export function buildManualParamsDetails({
       <div class="dl-manual-actions">${previewHtml}<button type="submit" class="dl-manual-submit">${submitLabel}</button></div>
     </form>
   `;
+
+  const latInput = details.querySelector(`#${prefix}-lat`);
+  const lngInput = details.querySelector(`#${prefix}-lng`);
+  attachEmptyCoordDemoHandler(latInput, DEMO_LOCATION.lat);
+  attachEmptyCoordDemoHandler(lngInput, DEMO_LOCATION.lng);
 
   const pasteBox = details.querySelector(`#${prefix}-paste-box`);
   pasteBox.addEventListener('input', () => applyPastedReDownloadText(pasteBox.value, prefix));

@@ -20,9 +20,18 @@ export function mountInAppBrowserBanner(cardEl) {
   cardEl.insertBefore(warn, cardEl.firstChild);
 }
 
-export function syncHistoryToReDownloadState({ lat, lng, S, R, fmt, datasets = null }) {
+export function syncHistoryToReDownloadState({ lat, lng, S, R, fmt, datasets = null, pin = true }) {
   try {
-    const stateMeta = buildReDownloadMeta({ lat, lng, S, R, fmt, datasets, auto: false });
+    const stateMeta = buildReDownloadMeta({
+      lat,
+      lng,
+      S,
+      R,
+      fmt,
+      datasets,
+      pin: pin !== false,
+      auto: false,
+    });
     const nextUrl = `${window.location.pathname}?${stateMeta.query}`;
     if (window.location.search !== `?${stateMeta.query}`) {
       window.history.pushState(null, '', nextUrl);
@@ -48,7 +57,7 @@ export async function renderQrDataUrl(urlText, totalPx = 360, marginPx = 28) {
 export function parseReDownloadTextPairs(rawText) {
   const pairs = {};
   for (const m of String(rawText || '').matchAll(
-    /\b(lat|lng|S|R|fmt|datasets)\s*=\s*([^\s/&,]+(?:,[^\s/&,]+)*)/gi,
+    /\b(lat|lng|S|R|fmt|datasets|pin)\s*=\s*([^\s/&,]+(?:,[^\s/&,]+)*)/gi,
   )) {
     pairs[m[1].toLowerCase()] = m[2].trim();
   }
@@ -84,5 +93,9 @@ export function applyPastedReDownloadText(rawText, prefix = 'manual') {
   const dsEl = document.getElementById(`${prefix}-datasets`);
   if (dsEl && pairs.datasets !== undefined) {
     dsEl.value = normalizeDatasetList(pairs.datasets).join(',');
+  }
+  const pinEl = document.getElementById(`${prefix}-pin`);
+  if (pinEl && pairs.pin !== undefined) {
+    pinEl.checked = pairs.pin !== '0';
   }
 }

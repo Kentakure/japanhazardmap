@@ -106,18 +106,28 @@ export function createPrintShareModalController() {
   });
 
   return {
-    async open({ fileName, outW, outH, lat, lng, S, R, fmt = 'pdf', datasets = null }) {
-      currentParams = { lat, lng, S, R, datasets };
+    async open({ fileName, outW, outH, lat, lng, S, R, fmt = 'pdf', datasets = null, pin = true }) {
+      currentParams = { lat, lng, S, R, datasets, pin: pin !== false };
       fileInfoEl.textContent = `保存ファイル: ${fileName} (${outW}×${outH}px)`;
       fmtSelect.value = ['pdf', 'png', 'jpg'].includes(fmt) ? fmt : 'pdf';
       refreshUrl();
 
+      const pinNote = pin === false ? '・中心押しピン非表示(pin=0)' : '';
       dsNoteEl.textContent =
         Array.isArray(datasets) && datasets.length > 0
-          ? `※選択カテゴリ (${datasets.join(', ')}) ＋避難施設・伝承碑・緊急輸送道路の自動重ね合わせ条件でリンクを生成しています。`
-          : '※指定範囲内の代表ハザードレイヤーを自動重ね合わせする標準リンクを生成しています。';
+          ? `※選択カテゴリ (${datasets.join(', ')}) ＋避難施設・伝承碑・緊急輸送道路の自動重ね合わせ条件${pinNote}でリンクを生成しています。`
+          : `※指定範囲内の代表ハザードレイヤーを自動重ね合わせする標準リンク${pinNote}を生成しています。`;
 
-      const pdfMeta = buildReDownloadMeta({ lat, lng, S, R, fmt: 'pdf', datasets, auto: true });
+      const pdfMeta = buildReDownloadMeta({
+        lat,
+        lng,
+        S,
+        R,
+        fmt: 'pdf',
+        datasets,
+        pin: pin !== false,
+        auto: true,
+      });
       const rendered = await renderQrDataUrl(pdfMeta.fullUrl, 340, 24);
       if (rendered) {
         currentQrCanvas = rendered.canvas;

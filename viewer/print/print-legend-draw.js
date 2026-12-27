@@ -4,6 +4,7 @@ import { resolveHazardStyle, resolveHazardJapaneseName } from '../map/hazard-sty
 import { resolveCodeListStyleSpec } from '../adapters/ksj-codelist-styles.js';
 import { resolvePictogramSpriteSpec } from '../adapters/pictogram-sprite-expressions.js';
 import { SPRITE_LEGEND_LABELS } from './print-legend-icons.js';
+import { drawRoundPushpinU1F4CD } from './print-center-pin.js';
 
 function collectLegendEntries(
   ctx,
@@ -13,6 +14,7 @@ function collectLegendEntries(
   swatchSize,
   gap,
   initialMaxW,
+  drawCenterPin = true,
 ) {
   let maxTextW = initialMaxW;
   const uniqueEntriesMap = new Map();
@@ -50,6 +52,13 @@ function collectLegendEntries(
   }
 
   const entries = [];
+
+  if (drawCenterPin) {
+    const pinLabel = '中心地点（指定座標）';
+    const textW = swatchSize + gap + ctx.measureText(pinLabel).width;
+    if (textW > maxTextW) maxTextW = textW;
+    entries.push({ kind: 'centerPin', label: pinLabel });
+  }
 
   // 1. 最上部: 指定緊急避難場所・指定避難所・自然災害伝承碑などのピクトグラム
   if (hasAnyPictogramLayer && visibleSpriteIds && visibleSpriteIds.size > 0) {
@@ -99,9 +108,14 @@ export function drawActiveLayersLegend(
   outH,
   activeLayers,
   safeMargin,
-  { visibleSpriteIds = null, visibleCodeListRanks = null, spriteBundle = null } = {},
+  {
+    visibleSpriteIds = null,
+    visibleCodeListRanks = null,
+    spriteBundle = null,
+    drawCenterPin = true,
+  } = {},
 ) {
-  if (!activeLayers || activeLayers.size === 0) return null;
+  if (!drawCenterPin && (!activeLayers || activeLayers.size === 0)) return null;
 
   const refDim = Math.max(outW, outH);
   const fontSize = Math.max(15, Math.round(refDim * 0.0105));
@@ -123,6 +137,7 @@ export function drawActiveLayersLegend(
     swatchSize,
     gap,
     headerW,
+    drawCenterPin,
   );
 
   if (entries.length === 0) return null;
@@ -166,7 +181,14 @@ export function drawActiveLayersLegend(
     const rowY = boxY + pad + lineHeight * (rowIdx + 1);
     const iconY = rowY + Math.round((fontSize - swatchSize) * 0.35);
 
-    if (entry.kind === 'sprite' && spriteBundle?.manifest?.[entry.spriteId]) {
+    if (entry.kind === 'centerPin') {
+      drawRoundPushpinU1F4CD(
+        ctx,
+        itemX + swatchSize * 0.52,
+        iconY + swatchSize * 0.94,
+        swatchSize * 0.95,
+      );
+    } else if (entry.kind === 'sprite' && spriteBundle?.manifest?.[entry.spriteId]) {
       const rect = spriteBundle.manifest[entry.spriteId];
       ctx.drawImage(
         spriteBundle.image,

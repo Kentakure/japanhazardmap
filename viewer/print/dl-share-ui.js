@@ -95,13 +95,30 @@ export function mountShareAndManualControls(cardEl, linksEl) {
   });
 
   return {
-    async showSharePanel({ lat, lng, S, R, fmt = 'pdf', datasets = null }) {
-      currentCoords = { lat, lng, S, R, datasets };
+    async showSharePanel({ lat, lng, S, R, fmt = 'pdf', datasets = null, pin = true }) {
+      currentCoords = { lat, lng, S, R, datasets, pin: pin !== false };
       fmtSelect.value = ['pdf', 'png', 'jpg'].includes(fmt) ? fmt : 'pdf';
       refreshShareUrl();
-      manualCtrl.writeValues({ lat, lng, S, R, fmt: fmtSelect.value, datasets });
+      manualCtrl.writeValues({
+        lat,
+        lng,
+        S,
+        R,
+        fmt: fmtSelect.value,
+        datasets,
+        pin: pin !== false,
+      });
 
-      const pdfMeta = buildReDownloadMeta({ lat, lng, S, R, fmt: 'pdf', datasets, auto: true });
+      const pdfMeta = buildReDownloadMeta({
+        lat,
+        lng,
+        S,
+        R,
+        fmt: 'pdf',
+        datasets,
+        pin: pin !== false,
+        auto: true,
+      });
       const rendered = await renderQrDataUrl(pdfMeta.fullUrl, 360, 28);
       if (rendered) {
         currentQrCanvas = rendered.canvas;

@@ -52,6 +52,7 @@ export async function generateHazardMapDocument({
   format = 'pdf',
   multiplier = 1.5,
   drawLegend = true,
+  drawCenterPin = true,
   basemapId = 'pale',
   allowedDatasets = null,
   autoDownload = true,
@@ -73,6 +74,7 @@ export async function generateHazardMapDocument({
     R: radiusMeters,
     fmt: 'pdf', // 地図印字用QR・URLはコンビニ印刷に最適なPDF版に固定
     datasets: dsArray,
+    pin: drawCenterPin,
   });
 
   onProgress(8, 'カタログと背景地図スタイルを準備しています...');
@@ -143,6 +145,7 @@ export async function generateHazardMapDocument({
       frameEl: hostEl,
       multiplier: 1,
       drawLegend,
+      drawCenterPin,
       activeLayers,
       qrImage,
       visibleSpriteIds,

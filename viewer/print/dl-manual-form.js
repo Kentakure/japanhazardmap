@@ -85,6 +85,10 @@ export function buildManualParamsDetails({
         </label>
         <label>対象カテゴリ (datasets・任意)<input id="${prefix}-datasets" type="text" placeholder="空欄時は ALL（例: flood または A31a,A33）" /></label>
       </div>
+      <label style="display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:11.5px;cursor:pointer;">
+        <input id="${prefix}-pin" type="checkbox" checked />
+        <span>中心座標に押しピン（📍）を印字（OFF時は pin=0）</span>
+      </label>
       <div class="dl-manual-actions">${previewHtml}<button type="submit" class="dl-manual-submit">${submitLabel}</button></div>
     </form>
   `;
@@ -103,6 +107,7 @@ export function buildManualParamsDetails({
     previewBtn: includePreviewBtn ? details.querySelector(`#${prefix}-preview-btn`) : null,
     readValues() {
       const rawDs = document.getElementById(`${prefix}-datasets`).value.trim();
+      const pinEl = document.getElementById(`${prefix}-pin`);
       return {
         lat: document.getElementById(`${prefix}-lat`).value,
         lng: document.getElementById(`${prefix}-lng`).value,
@@ -110,9 +115,10 @@ export function buildManualParamsDetails({
         R: document.getElementById(`${prefix}-r`).value,
         fmt: document.getElementById(`${prefix}-fmt`).value,
         datasets: rawDs || 'ALL',
+        pin: pinEl ? Boolean(pinEl.checked) : true,
       };
     },
-    writeValues({ lat, lng, S, R, fmt = 'pdf', datasets = null }) {
+    writeValues({ lat, lng, S, R, fmt = 'pdf', datasets = null, pin = true }) {
       document.getElementById(`${prefix}-lat`).value = formatCoord6(lat);
       document.getElementById(`${prefix}-lng`).value = formatCoord6(lng);
       document.getElementById(`${prefix}-s`).value = String(S).replace(/[_-]/g, '');
@@ -122,6 +128,8 @@ export function buildManualParamsDetails({
         : 'pdf';
       document.getElementById(`${prefix}-datasets`).value =
         normalizeDatasetList(datasets).join(',');
+      const pinEl = document.getElementById(`${prefix}-pin`);
+      if (pinEl) pinEl.checked = pin !== false;
     },
   };
 }

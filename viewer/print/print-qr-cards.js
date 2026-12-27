@@ -98,6 +98,9 @@ export async function drawReDownloadParamAndQr(
   if (Array.isArray(reDownloadMeta.datasets) && reDownloadMeta.datasets.length > 0) {
     paramLines.push(`datasets=${reDownloadMeta.datasets.join(',')}`);
   }
+  if (reDownloadMeta.pin === false) {
+    paramLines.push('pin=0');
+  }
 
   let pFontSize = Math.max(8, Math.round(fontSize * 0.72));
   ctx.font = `${pFontSize}px monospace`;

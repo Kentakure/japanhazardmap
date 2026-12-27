@@ -8,6 +8,7 @@ import {
 } from './print-legend-scan.js';
 import { drawActiveLayersLegend } from './print-legend-draw.js';
 import { preloadPrintQrImage, drawPrintScaleBar, drawQrAndAttribution } from './print-overlays.js';
+import { drawCenterPushpinOverlay } from './print-center-pin.js';
 
 export {
   preloadPrintQrImage,
@@ -26,6 +27,7 @@ export async function renderPrintFrameToCanvas({
   frameEl,
   multiplier,
   drawLegend,
+  drawCenterPin = true,
   activeLayers,
   qrImage = null,
   visibleSpriteIds = null,
@@ -58,6 +60,10 @@ export async function renderPrintFrameToCanvas({
   ctx.fillRect(0, 0, outW, outH);
   ctx.drawImage(mapCanvas, sx, sy, sw, sh, 0, 0, outW, outH);
 
+  if (drawCenterPin) {
+    drawCenterPushpinOverlay(ctx, outW, outH);
+  }
+
   const safeMargin = Math.max(28, Math.round(Math.min(outW, outH) * 0.028));
 
   const layersForLegend =
@@ -66,11 +72,12 @@ export async function renderPrintFrameToCanvas({
       : activeLayers;
 
   const legendBounds =
-    drawLegend && layersForLegend.size > 0
+    drawLegend && (layersForLegend.size > 0 || drawCenterPin)
       ? drawActiveLayersLegend(ctx, outW, outH, layersForLegend, safeMargin, {
           visibleSpriteIds,
           visibleCodeListRanks,
           spriteBundle,
+          drawCenterPin,
         })
       : null;
 

@@ -49,10 +49,12 @@ export async function runApiParamsMode({
       ? `<br />• 対象カテゴリ: ${dsLabels.join(', ')}（＋避難施設・伝承碑・緊急輸送道路を自動重ね合わせ）`
       : '';
 
+  const pinNote = apiParams.drawCenterPin === false ? '<br />• 中心押しピン: 非表示（pin=0）' : '';
+
   specBoxEl.innerHTML =
     `• 中心座標: lat=${formatCoord6(apiParams.lat)}, lng=${formatCoord6(apiParams.lng)}<br />` +
     `• 保証範囲: 東西南北 ${apiParams.radiusMeters}m（4R² = ${(4 * apiParams.radiusMeters ** 2).toLocaleString()}㎡）<br />` +
-    `• 用紙・形式: ${apiParams.paperSpec.label} / ${apiParams.format.toUpperCase()}${dsNote}`;
+    `• 用紙・形式: ${apiParams.paperSpec.label} / ${apiParams.format.toUpperCase()}${dsNote}${pinNote}`;
 
   const dsArray = apiParams.allowedDatasets ? Array.from(apiParams.allowedDatasets) : null;
 
@@ -63,6 +65,7 @@ export async function runApiParamsMode({
     R: apiParams.radiusMeters,
     fmt: apiParams.format,
     datasets: dsArray,
+    pin: apiParams.drawCenterPin,
   });
 
   const runApiGeneration = async () => {
@@ -81,6 +84,7 @@ export async function runApiParamsMode({
         format: apiParams.format,
         multiplier: apiParams.multiplier,
         drawLegend: apiParams.drawLegend,
+        drawCenterPin: apiParams.drawCenterPin,
         basemapId: apiParams.basemapId,
         allowedDatasets: apiParams.allowedDatasets,
         autoDownload: false,
@@ -94,6 +98,7 @@ export async function runApiParamsMode({
         R: apiParams.radiusMeters,
         fmt: apiParams.format,
         datasets: dsArray,
+        pin: apiParams.drawCenterPin,
       });
       applyCompletedState(result, apiParams.format);
     } catch (err) {

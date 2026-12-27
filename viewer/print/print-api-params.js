@@ -79,6 +79,7 @@ export function buildReDownloadMeta({
   R = 500,
   fmt = 'pdf',
   datasets = null,
+  pin = true,
   auto = true,
 }) {
   const latStr = formatCoord6(lat);
@@ -94,8 +95,9 @@ export function buildReDownloadMeta({
   const fullBase = resolvePreferredDlBaseUrl();
   const basePath = fullBase.replace(/^https?:\/\//, '');
   const dsSuffix = dsList.length > 0 ? `&datasets=${encodeURIComponent(dsList.join(','))}` : '';
+  const pinSuffix = pin === false ? '&pin=0' : '';
   const autoSuffix = auto ? '' : '&auto=0';
-  const query = `lat=${latStr}&lng=${lngStr}&S=${sCode}&R=${rNum}&fmt=${fmtCode}${dsSuffix}${autoSuffix}`;
+  const query = `lat=${latStr}&lng=${lngStr}&S=${sCode}&R=${rNum}&fmt=${fmtCode}${dsSuffix}${pinSuffix}${autoSuffix}`;
 
   return {
     lat: latStr,
@@ -104,6 +106,7 @@ export function buildReDownloadMeta({
     R: rNum,
     fmt: fmtCode,
     datasets: dsList,
+    pin: pin !== false,
     query,
     shortUrl: `${basePath}?${query}`,
     fullUrl: `${fullBase}?${query}`,
@@ -176,6 +179,7 @@ export function parseHazardMapApiParams(searchParams) {
   const autoStart = searchParams.get('auto') !== '0';
   const multiplier = Math.min(3, Math.max(0.5, Number(searchParams.get('scale')) || 1.5));
   const drawLegend = searchParams.get('legend') !== '0';
+  const drawCenterPin = searchParams.get('pin') !== '0';
   const basemapId = BASEMAPS[searchParams.get('basemap')] ? searchParams.get('basemap') : 'pale';
   const layerFilterParam = searchParams.get('datasets');
   const dsList = normalizeDatasetList(layerFilterParam);
@@ -190,6 +194,7 @@ export function parseHazardMapApiParams(searchParams) {
     autoStart,
     multiplier,
     drawLegend,
+    drawCenterPin,
     basemapId,
     allowedDatasets,
   };

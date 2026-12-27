@@ -10,6 +10,8 @@ import { parseHazardMapApiParams, generateHazardMapDocument } from './print/prin
 import { createFrameExportHandler } from './print/print-export-handler.js';
 import { createPrintShareModalController } from './print/print-share-modal.js';
 import { mountPrintManualParamsPanel } from './print/print-manual-panel.js';
+import { createFrameCenterPinPreviewElement } from './print/print-center-pin.js';
+import { formatCoord6 } from './print/print-api-params.js';
 
 async function init() {
   await checkPrimaryOriginReachable();
@@ -34,8 +36,51 @@ async function init() {
   const scaleInput = document.getElementById('scale-input');
   const formatSelect = document.getElementById('format-select');
   const drawLegendChk = document.getElementById('chk-draw-legend');
+  const drawCenterPinChk = document.getElementById('chk-draw-center-pin');
+  const previewCenterPinChk = document.getElementById('chk-preview-center-pin');
+  const coordsTextEl = document.getElementById('frame-center-coords-text');
+  const copyCoordsBtn = document.getElementById('btn-copy-frame-coords');
   const exportBtn = document.getElementById('btn-export');
   const statusEl = document.getElementById('status-text');
+
+  // 赤枠中央に薄い U+1F4CD プレビューを表示（デフォルトON・チェックボックスで切替可）
+  const centerPinPreviewEl = createFrameCenterPinPreviewElement();
+  frameEl.appendChild(centerPinPreviewEl);
+  if (previewCenterPinChk) {
+    centerPinPreviewEl.classList.toggle('hidden', !previewCenterPinChk.checked);
+    previewCenterPinChk.addEventListener('change', () => {
+      centerPinPreviewEl.classList.toggle('hidden', !previewCenterPinChk.checked);
+    });
+  }
+
+  // 赤枠の中心座標（小数点第6位）を常時リアルタイム更新
+  const syncFrameCenterCoords = () => {
+    if (!coordsTextEl) return;
+    const mapRect = map.getCanvas().getBoundingClientRect();
+    const frameRect = frameEl.getBoundingClientRect();
+    if (frameRect.width <= 0 || frameRect.height <= 0) return;
+    const center = map.unproject([
+      frameRect.left + frameRect.width / 2 - mapRect.left,
+      frameRect.top + frameRect.height / 2 - mapRect.top,
+    ]);
+    coordsTextEl.textContent = `中心: lat=${formatCoord6(center.lat)}, lng=${formatCoord6(center.lng)}`;
+  };
+  map.on('move', syncFrameCenterCoords);
+  window.addEventListener('resize', syncFrameCenterCoords);
+  requestAnimationFrame(syncFrameCenterCoords);
+
+  if (copyCoordsBtn && coordsTextEl) {
+    copyCoordsBtn.addEventListener('click', async () => {
+      const text = coordsTextEl.textContent.replace(/^中心:\s*/, '');
+      try {
+        await navigator.clipboard.writeText(text);
+        copyCoordsBtn.textContent = '✅ 完了';
+        setTimeout(() => {
+          copyCoordsBtn.textContent = '📋 コピー';
+        }, 1500);
+      } catch {}
+    });
+  }
 
   const layerController = new PrintLayerOverlayController({ map, frameEl, statusEl });
   await layerController.initialize();
@@ -70,6 +115,7 @@ async function init() {
     scaleInput,
     formatSelect,
     drawLegendChk,
+    drawCenterPinChk,
     frameCtrl,
     progressCtrl,
     layerController,
@@ -108,6 +154,7 @@ async function init() {
         format: apiParams.format,
         multiplier: apiParams.multiplier,
         drawLegend: apiParams.drawLegend,
+        drawCenterPin: apiParams.drawCenterPin,
         basemapId: apiParams.basemapId,
         allowedDatasets: apiParams.allowedDatasets,
         autoDownload: true,

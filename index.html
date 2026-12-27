@@ -164,6 +164,50 @@
               <input id="chk-draw-legend" type="checkbox" checked />
               <span>重ね合わせたレイヤーの凡例を左下に印字</span>
             </label>
+            <label class="layer-item" style="margin: 4px 0">
+              <input id="chk-draw-center-pin" type="checkbox" checked />
+              <span>中心座標に押しピン（📍）を印字</span>
+            </label>
+            <label class="layer-item" style="margin: 4px 0">
+              <input id="chk-preview-center-pin" type="checkbox" checked />
+              <span>赤枠の中央にプレビュー用ピンを表示</span>
+            </label>
+            <div
+              id="frame-center-coords-box"
+              style="
+                margin-top: 6px;
+                padding: 6px 8px;
+                background: #f1f5f9;
+                border: 1px solid #cbd5e1;
+                border-radius: 5px;
+                font-size: 11px;
+                color: #1e293b;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+              "
+            >
+              <span id="frame-center-coords-text" style="font-family: monospace; line-height: 1.4">
+                中心: lat=34.581217, lng=135.626024
+              </span>
+              <button
+                id="btn-copy-frame-coords"
+                type="button"
+                style="
+                  padding: 2px 6px;
+                  font-size: 10.5px;
+                  background: #ffffff;
+                  color: #0369a1;
+                  border: 1px solid #bae6fd;
+                  border-radius: 4px;
+                  cursor: pointer;
+                  white-space: nowrap;
+                "
+              >
+                📋 コピー
+              </button>
+            </div>
           </div>
         </div>
 

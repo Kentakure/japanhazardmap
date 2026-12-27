@@ -37,6 +37,7 @@ export function createFrameExportHandler({
   scaleInput,
   formatSelect,
   drawLegendChk,
+  drawCenterPinChk,
   frameCtrl,
   progressCtrl,
   layerController,
@@ -58,6 +59,7 @@ export function createFrameExportHandler({
       const multiplier = Math.min(4, Math.max(0.5, Number(scaleInput.value) || 1));
       const format = formatSelect.value;
       const shouldDrawLegend = Boolean(drawLegendChk?.checked);
+      const shouldDrawCenterPin = drawCenterPinChk ? Boolean(drawCenterPinChk.checked) : true;
       const compactDatasets = extractShareDatasetsFromLayers(
         layerController.activeLayers,
         layerController.requestedDatasets,
@@ -119,6 +121,7 @@ export function createFrameExportHandler({
         R: estimatedRadiusM,
         fmt: 'pdf',
         datasets: compactDatasets,
+        pin: shouldDrawCenterPin,
       });
 
       const { outCanvas, outW, outH } = await renderPrintFrameToCanvas({
@@ -126,6 +129,7 @@ export function createFrameExportHandler({
         frameEl,
         multiplier,
         drawLegend: shouldDrawLegend,
+        drawCenterPin: shouldDrawCenterPin,
         activeLayers: layerController.activeLayers,
         qrImage,
         visibleSpriteIds,
@@ -179,6 +183,7 @@ export function createFrameExportHandler({
           R: reDownloadMeta.R,
           fmt: format === 'jpeg' ? 'jpg' : format,
           datasets: compactDatasets,
+          pin: shouldDrawCenterPin,
         });
       }
 

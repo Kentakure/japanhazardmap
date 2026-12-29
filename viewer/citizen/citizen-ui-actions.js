@@ -5,7 +5,7 @@ import { isKentakureMirrorHost } from '../catalog/mirror-url-resolver.js';
 import { initAboutSiteModal } from './about-modal.js';
 
 const MIRROR_SITE_PREFIX = '/japanhazardmap';
-const VIEWER_ROOT_PATHS = ['/', '/japanhazardmap/dl/', '/japanhazardmap/print/', '/japanhazardmap/MSAB-PD/', '/japanhazardmap/layers/', '/japanhazardmap/none/'];
+const VIEWER_ROOT_PATHS = ['/', '/dl/', '/print/', '/MSAB-PD/', '/layers/', '/none/'];
 
 export function rewriteMirrorNavLinks(rootEl = document) {
   if (!isKentakureMirrorHost() || !rootEl) return;

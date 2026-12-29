@@ -123,8 +123,12 @@ export function mountShareAndManualControls(cardEl, linksEl, { onManualSubmit = 
         datasets,
         pin: pin !== false,
         auto: true,
+        utmSource: 'qr',
+        utmMedium: 'modal',
+        utmCampaign: 'redownload',
       });
       const rendered = await renderQrDataUrl(pdfMeta.fullUrl, 360, 28);
+
       if (rendered) {
         currentQrCanvas = rendered.canvas;
         await new Promise((resolve) => {

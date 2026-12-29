@@ -81,6 +81,9 @@ export function buildReDownloadMeta({
   datasets = null,
   pin = true,
   auto = true,
+  utmSource = 'share',
+  utmMedium = 'url',
+  utmCampaign = 'redownload',
 }) {
   const latStr = formatCoord6(lat);
   const lngStr = formatCoord6(lng);
@@ -97,7 +100,14 @@ export function buildReDownloadMeta({
   const dsSuffix = dsList.length > 0 ? `&datasets=${encodeURIComponent(dsList.join(','))}` : '';
   const pinSuffix = pin === false ? '&pin=0' : '';
   const autoSuffix = auto ? '' : '&auto=0';
-  const query = `lat=${latStr}&lng=${lngStr}&S=${sCode}&R=${rNum}&fmt=${fmtCode}${dsSuffix}${pinSuffix}${autoSuffix}`;
+
+  const utmParts = [];
+  if (utmSource) utmParts.push(`utm_source=${encodeURIComponent(utmSource)}`);
+  if (utmMedium) utmParts.push(`utm_medium=${encodeURIComponent(utmMedium)}`);
+  if (utmCampaign) utmParts.push(`utm_campaign=${encodeURIComponent(utmCampaign)}`);
+  const utmSuffix = utmParts.length > 0 ? `&${utmParts.join('&')}` : '';
+
+  const query = `lat=${latStr}&lng=${lngStr}&S=${sCode}&R=${rNum}&fmt=${fmtCode}${dsSuffix}${pinSuffix}${autoSuffix}${utmSuffix}`;
 
   return {
     lat: latStr,

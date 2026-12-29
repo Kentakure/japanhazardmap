@@ -127,8 +127,12 @@ export function createPrintShareModalController() {
         datasets,
         pin: pin !== false,
         auto: true,
+        utmSource: 'qr',
+        utmMedium: 'modal',
+        utmCampaign: 'redownload',
       });
       const rendered = await renderQrDataUrl(pdfMeta.fullUrl, 340, 24);
+
       if (rendered) {
         currentQrCanvas = rendered.canvas;
         await setImageSrcAndWait(qrImg, rendered.dataUrl);

@@ -2,6 +2,7 @@
 
 import { getJSTTimestamp } from '../catalog/getJST.js';
 import { buildMirrorUrlCandidates } from '../catalog/mirror-url-resolver.js';
+import { buildReDownloadMeta } from './print-api-params.js';
 import { generateQrMatrix, drawQrMatrixOnCanvas } from './qr-encoder.js';
 
 const JHM_QR_SVG = [
@@ -9,11 +10,15 @@ const JHM_QR_SVG = [
   'japanhazardmap',
   '.github.io/qrcodes/japanhazardmap_qrcode.svg',
 ].join('');
-const JHM_QR_PNG = ['https://', 'japanhazardmap', '.github.io/qrcodes/qrcode_512q.png'].join('');
+const JHM_QR_PNG = [
+  'https://',
+  'japanhazardmap',
+  '.github.io/qrcodes/japanhazardmap_qrcode.png',
+].join('');
 
 const QR_CANDIDATE_URLS = [
   new URL('../../qrcodes/japanhazardmap_qrcode.svg', import.meta.url).href,
-  new URL('../../qrcodes/qrcode_512q.png', import.meta.url).href,
+  new URL('../../qrcodes/japanhazardmap_qrcode.png', import.meta.url).href,
   ...buildMirrorUrlCandidates(JHM_QR_SVG),
   ...buildMirrorUrlCandidates(JHM_QR_PNG),
 ];
@@ -130,7 +135,22 @@ export async function drawReDownloadParamAndQr(
     ctx.fillText(line, paramBoxX + pPad, ty, paramBoxW - pPad * 2);
   });
 
-  const reDlMatrix = await generateQrMatrix(reDownloadMeta.fullUrl);
+  // 印刷地図上の「同じ地図を再DL」QRコードには qr / print / redownload を付与して動的生成
+  const printQrMeta = buildReDownloadMeta({
+    lat: reDownloadMeta.lat,
+    lng: reDownloadMeta.lng,
+    S: reDownloadMeta.S,
+    R: reDownloadMeta.R,
+    fmt: 'pdf',
+    datasets: reDownloadMeta.datasets,
+    pin: reDownloadMeta.pin,
+    auto: true,
+    utmSource: 'qr',
+    utmMedium: 'print',
+    utmCampaign: 'redownload',
+  });
+
+  const reDlMatrix = await generateQrMatrix(printQrMeta.fullUrl);
   if (reDlMatrix) {
     const reDlQrX = Math.max(safeMargin, paramBoxX - gapBetween - qrCardW);
     const quietPad = Math.max(4, Math.round(qrSize * 0.06));

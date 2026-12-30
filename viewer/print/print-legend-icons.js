@@ -46,7 +46,7 @@ export const SPRITE_LEGEND_LABELS = {
   'JIS_Z_8210-6.5.7': '災害種別（地震）',
 };
 
-const SPRITE_BASE_URL = '/disaster_pictograms/sprite/sprite';
+const SPRITE_BASE_URL = new URL('../../disaster_pictograms/sprite/sprite', import.meta.url).href;
 let cachedSpriteBundle = null;
 
 /**

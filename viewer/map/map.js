@@ -11,6 +11,8 @@ import {
   removeGeoJSONFromMap,
 } from './map-geojson.js';
 
+const DEFAULT_SPRITE_URL = new URL('../../disaster_pictograms/sprite/sprite', import.meta.url).href;
+
 export class ViewerMap {
   constructor(containerId = 'map', options = {}) {
     this.containerId = containerId;
@@ -59,7 +61,7 @@ export class ViewerMap {
       container: this.containerId,
       style: {
         version: 8,
-        sprite: `${window.location.origin}/disaster_pictograms/sprite/sprite`,
+        sprite: DEFAULT_SPRITE_URL,
         glyphs: GSI_GLYPHS_URL,
         sources,
         layers,

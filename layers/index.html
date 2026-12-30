@@ -40,23 +40,23 @@
     <link rel="manifest" href="../app-icons/site.webmanifest" />
     <meta name="msapplication-config" content="../browserconfig.xml" />
     <meta name="theme-color" content="#1e293b" />
-    <link rel="stylesheet" href="/viewer/vendor/maplibre-gl.css" />
-    <link rel="stylesheet" href="/viewer/styles/citizen.css" />
-    <link rel="stylesheet" href="/viewer/styles/layers.css" />
+    <link rel="stylesheet" href="../viewer/vendor/maplibre-gl.css" />
+    <link rel="stylesheet" href="../viewer/styles/citizen.css" />
+    <link rel="stylesheet" href="../viewer/styles/layers.css" />
   </head>
   <body>
     <header id="topbar">
       <h1>Japan Hazard Map - All Layers</h1>
       <div class="topbar-action-group">
-        <a href="/dl/" class="topbar-action-btn btn-dl-quick">💾 現在地PDF即保存</a>
-        <a href="/print/" class="topbar-action-btn btn-print-output">🏪 コンビニ印刷用出力</a>
+        <a href="../dl/" class="topbar-action-btn btn-dl-quick">💾 現在地PDF即保存</a>
+        <a href="../print/" class="topbar-action-btn btn-print-output">🏪 コンビニ印刷用出力</a>
       </div>
       <div class="topbar-right">
-        <a href="/" class="topbar-nav-link">← トップへ戻る</a>
-        <a href="/MSAB-PD/" class="topbar-nav-link"
+        <a href="../" class="topbar-nav-link">← トップへ戻る</a>
+        <a href="../MSAB-PD/" class="topbar-nav-link"
           >MSAB-PD (Municipal and Small Area Boundary Polygon Data)</a
         >
-        <a href="/none/" class="topbar-nav-link">シンプル地図</a>
+        <a href="../none/" class="topbar-nav-link">シンプル地図</a>
         <button id="btn-topbar-close" type="button" title="上部メニューを格納">
           ▲ メニューを隠す
         </button>
@@ -88,6 +88,6 @@
       <main id="map"></main>
     </div>
 
-    <script type="module" src="/viewer/app.js"></script>
+    <script type="module" src="../viewer/app.js"></script>
   </body>
 </html>

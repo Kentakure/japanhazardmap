@@ -10,6 +10,9 @@ import { intersectsBBox } from '../citizen/citizen-geo.js';
 import { filterScopedGlobalDatasets } from './print-frame-geo.js';
 import { selectRepresentativeHazardLayers } from './hazard-dataset-filter.js';
 
+const OFFSCREEN_SPRITE_URL = new URL('../../disaster_pictograms/sprite/sprite', import.meta.url)
+  .href;
+
 /**
  * 紙面サイズのオフスクリーン MapLibre インスタンスを生成する
  */
@@ -30,7 +33,7 @@ export function createOffscreenPaperMap({ hostEl, lat, lng, zoom, multiplier, ba
 
     style: {
       version: 8,
-      sprite: `${window.location.origin}/disaster_pictograms/sprite/sprite`,
+      sprite: OFFSCREEN_SPRITE_URL,
       glyphs: GSI_GLYPHS_URL,
       sources: {
         [`basemap-${basemap.id}`]: {

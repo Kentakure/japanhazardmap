@@ -4,6 +4,30 @@ import { getPrintFrameBBox } from './print-frame-geo.js';
 import { selectRepresentativeHazardLayers } from './hazard-dataset-filter.js';
 import { updateActiveLayersBadge } from './print-layers-ui.js';
 
+async function waitForLayersAndTilesSettled(map, timeoutMs = 15000) {
+  await new Promise((r) => setTimeout(r, 80));
+
+  await new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      clearInterval(poller);
+      resolve();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    const poller = setInterval(() => {
+      const pending = document.querySelectorAll(
+        '#print-layers-list input[type="checkbox"]:disabled',
+      ).length;
+      if (pending === 0 && map.loaded() && map.areTilesLoaded() && !map.isMoving()) {
+        finish();
+      }
+    }, 200);
+  });
+}
+
 export async function applyParamsToPrintFrame({
   map,
   frameEl,
@@ -96,14 +120,27 @@ export async function applyParamsToPrintFrame({
     );
     const targetIdSet = new Set(targetLayers.map((l) => l.id));
 
+    let triggeredCount = 0;
     for (const [id, cb] of candidateMap.entries()) {
       if (cb.dataset.representative === '1' || targetIdSet.has(id)) {
         if (!cb.checked) {
           cb.checked = true;
           cb.dispatchEvent(new Event('change', { bubbles: true }));
+          triggeredCount++;
         }
       }
     }
+
+    if (
+      triggeredCount > 0 ||
+      document.querySelector('#print-layers-list input[type="checkbox"]:disabled')
+    ) {
+      if (statusEl) {
+        statusEl.textContent = `ハザードレイヤーと地図タイルの描画完了を待機しています...`;
+      }
+      await waitForLayersAndTilesSettled(map, 15000);
+    }
+
     updateActiveLayersBadge(layerController.activeLayers.size);
   }
 

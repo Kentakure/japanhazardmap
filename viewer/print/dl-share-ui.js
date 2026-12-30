@@ -2,55 +2,25 @@
 
 import { getJSTCptTs } from '../catalog/getJST.js';
 import { triggerDownload } from './print-pdf.js';
-import { buildReDownloadMeta, resolveApiPaperSpec } from './print-api-params.js';
+import { buildReDownloadMeta, resolveApiPaperSpec, normalizeCoord6 } from './print-api-params.js';
 import {
   mountInAppBrowserBanner,
   syncHistoryToReDownloadState,
   renderQrDataUrl,
 } from './dl-share-helpers.js';
 import { buildManualParamsDetails } from './dl-manual-form.js';
+import { createDlShareBoxDom } from './dl-share-dom.js';
 
 export { syncHistoryToReDownloadState, renderQrDataUrl };
 
 export function mountShareAndManualControls(cardEl, linksEl, { onManualSubmit = null } = {}) {
   mountInAppBrowserBanner(cardEl);
 
-  const shareBox = document.createElement('div');
-  shareBox.className = 'dl-share-box hidden';
-  shareBox.innerHTML = `
-    <div class="dl-share-title">🔗 再ダウンロード用QRコード・URLの共有</div>
-    <div class="dl-qr-center-wrap">
-      <div class="dl-qr-card">
-        <img id="dl-share-qr-img" width="156" height="156" alt="再ダウンロード用QRコード (PDF版)" />
-      </div>
-      <p class="dl-qr-caption">📱 スマホカメラやQRリーダーで読み取ると同じPDFを保存できます（長押し保存可）</p>
-      <button id="btn-save-qr-png" type="button">🖼️ QRコード画像を保存 (.png)</button>
-    </div>
-    <div class="dl-share-controls">
-      <select id="share-fmt-select" aria-label="共有URLの保存形式">
-        <option value="pdf" selected>PDF (.pdf)（印刷推奨）</option>
-        <option value="png">PNG (.png)（高精細画像）</option>
-        <option value="jpg">JPEG (.jpg)（軽量画像）</option>
-      </select>
-      <button id="btn-copy-share-url" type="button">📋 URLをコピー</button>
-    </div>
-    <input id="share-url-preview" type="text" readonly aria-label="共有URLプレビュー" />
-    <p class="dl-share-note">
-      ※URLには中心座標（緯度・経度）が含まれます。SNS等での公開時はご注意ください。<br />
-      QR Code is a registered trademark of DENSO WAVE INC. Aichi, Japan.
-    </p>
-  `;
-
+  const { shareBox, qrImg, saveQrBtn, fmtSelect, copyBtn, previewInput } = createDlShareBoxDom();
   const manualCtrl = buildManualParamsDetails({ prefix: 'manual', openByDefault: true });
 
   cardEl.insertBefore(shareBox, linksEl);
   cardEl.insertBefore(manualCtrl.details, linksEl);
-
-  const qrImg = shareBox.querySelector('#dl-share-qr-img');
-  const saveQrBtn = shareBox.querySelector('#btn-save-qr-png');
-  const fmtSelect = shareBox.querySelector('#share-fmt-select');
-  const copyBtn = shareBox.querySelector('#btn-copy-share-url');
-  const previewInput = shareBox.querySelector('#share-url-preview');
 
   let currentCoords = null;
   let currentQrCanvas = null;
@@ -91,12 +61,43 @@ export function mountShareAndManualControls(cardEl, linksEl, { onManualSubmit = 
   manualCtrl.form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const vals = manualCtrl.readValues();
-    const meta = buildReDownloadMeta({ ...vals, auto: true });
+    const meta = buildReDownloadMeta({
+      ...vals,
+      auto: true,
+      utmSource: null,
+      utmMedium: null,
+      utmCampaign: null,
+    });
     if (typeof onManualSubmit === 'function') {
       await onManualSubmit(vals, meta);
     } else {
       window.location.assign(`${window.location.pathname}?${meta.query}`);
     }
+  });
+
+  manualCtrl.viewMapBtn?.addEventListener('click', () => {
+    const vals = manualCtrl.readValues();
+    const lat = normalizeCoord6(vals.lat);
+    const lng = normalizeCoord6(vals.lng);
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
+    ) {
+      manualCtrl.form.reportValidity();
+      return;
+    }
+    const meta = buildReDownloadMeta({
+      ...vals,
+      auto: false,
+      utmSource: null,
+      utmMedium: null,
+      utmCampaign: null,
+    });
+    window.location.assign(meta.fullUrl);
   });
 
   return {

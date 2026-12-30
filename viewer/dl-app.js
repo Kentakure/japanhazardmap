@@ -2,17 +2,13 @@
 
 import { CitizenPanelController } from './citizen/citizen-ui-panels.js';
 import { checkPrimaryOriginReachable } from './catalog/primary-origin-health.js';
+import { DEMO_LOCATION } from './citizen/citizen-geo.js';
 import { triggerDownload, isAppleTouchDevice } from './print/print-pdf.js';
-import { parseHazardMapApiParams, generateHazardMapDocument } from './print/print-api-engine.js';
-import { formatCoord6 } from './print/print-api-params.js';
-import { syncHistoryToReDownloadState, mountShareAndManualControls } from './print/dl-share-ui.js';
+import { parseHazardMapApiParams } from './print/print-api-engine.js';
+import { buildReDownloadMeta } from './print/print-api-params.js';
+import { mountShareAndManualControls } from './print/dl-share-ui.js';
 import { runApiParamsMode } from './print/dl-api-runner.js';
-
-const DEMO_LOCATION = {
-  name: '大阪府柏原市・安堂駅周辺（デモ地点）',
-  lat: 34.581217,
-  lng: 135.626024,
-};
+import { createCurrentLocationRunner } from './print/dl-location-runner.js';
 
 async function init() {
   await checkPrimaryOriginReachable();
@@ -28,6 +24,33 @@ async function init() {
   const progressWrap = document.getElementById('progress-wrap');
   const progressBar = document.getElementById('progress-bar');
   const statusEl = document.getElementById('dl-status');
+
+  const viewMapTopBtn = document.createElement('button');
+  viewMapTopBtn.id = 'btn-dl-view-map';
+  viewMapTopBtn.type = 'button';
+  viewMapTopBtn.className = 'btn-dl-view-map hidden';
+  viewMapTopBtn.textContent = '🗺️ 上記の設定で地図画面を見る';
+  btnEl.insertAdjacentElement('afterend', viewMapTopBtn);
+
+  let currentViewMapUrl = null;
+  const syncTopViewMapButton = (metaParams) => {
+    if (!metaParams) return;
+    const meta = buildReDownloadMeta({
+      ...metaParams,
+      auto: false,
+      utmSource: null,
+      utmMedium: null,
+      utmCampaign: null,
+    });
+    currentViewMapUrl = meta.fullUrl;
+    viewMapTopBtn.classList.remove('hidden');
+  };
+
+  viewMapTopBtn.addEventListener('click', () => {
+    if (currentViewMapUrl) {
+      window.location.assign(currentViewMapUrl);
+    }
+  });
 
   const isIosSafariPdf = (fmt) => isAppleTouchDevice() && fmt === 'pdf';
 
@@ -53,6 +76,18 @@ async function init() {
     btnEl.disabled = false;
     btnEl.onclick = reDownload;
 
+    if (result?.reDownloadMeta) {
+      syncTopViewMapButton({
+        lat: result.reDownloadMeta.lat,
+        lng: result.reDownloadMeta.lng,
+        S: result.reDownloadMeta.S,
+        R: result.reDownloadMeta.R,
+        fmt,
+        datasets: result.reDownloadMeta.datasets,
+        pin: result.reDownloadMeta.pin,
+      });
+    }
+
     const demoNote = isDemo
       ? `（※位置情報が未許可のため ${DEMO_LOCATION.name} で作成しました）`
       : '';
@@ -67,30 +102,7 @@ async function init() {
     }
   };
 
-  const shareCtrl = mountShareAndManualControls(cardEl, linksEl, {
-    onManualSubmit: async (_vals, meta) => {
-      try {
-        const nextParams = parseHazardMapApiParams(new URLSearchParams(meta.query));
-        if (!nextParams) return;
-        cardEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        await runApiParamsMode({
-          apiParams: nextParams,
-          badgeEl,
-          titleEl,
-          descEl,
-          specBoxEl,
-          btnEl,
-          statusEl,
-          shareCtrl,
-          updateProgress,
-          applyCompletedState,
-        });
-      } catch (err) {
-        progressWrap.classList.add('active');
-        statusEl.textContent = `パラメータエラー: ${err.message}`;
-      }
-    },
-  });
+  const shareCtrl = mountShareAndManualControls(cardEl, linksEl);
 
   let apiParams = null;
   try {
@@ -102,6 +114,17 @@ async function init() {
   }
 
   if (apiParams) {
+    const dsArray = apiParams.allowedDatasets ? Array.from(apiParams.allowedDatasets) : null;
+    syncTopViewMapButton({
+      lat: apiParams.lat,
+      lng: apiParams.lng,
+      S: apiParams.paperSpec.key,
+      R: apiParams.radiusMeters,
+      fmt: apiParams.format,
+      datasets: dsArray,
+      pin: apiParams.drawCenterPin,
+    });
+
     await runApiParamsMode({
       apiParams,
       badgeEl,
@@ -117,84 +140,16 @@ async function init() {
     return;
   }
 
-  const executeLocationExport = async (lat, lng, isDemo = false) => {
-    const coordLabel = isDemo
-      ? `${DEMO_LOCATION.name} / lat=${formatCoord6(lat)}, lng=${formatCoord6(lng)}`
-      : `lat=${formatCoord6(lat)}, lng=${formatCoord6(lng)}`;
-
-    specBoxEl.innerHTML =
-      `• 取得座標: ${coordLabel}<br />` +
-      `• 出力範囲: 中心から東西南北 500m（4R² = 1,000,000㎡ 保証）<br />` +
-      `• 用紙設定: A3 横長（420mm × 297mm / コンビニ印刷実寸PDF）`;
-
-    btnEl.disabled = true;
-    btnEl.textContent = '⏳ ハザードマップを生成中...';
-
-    try {
-      const result = await generateHazardMapDocument({
-        lat,
-        lng,
-        R: 500,
-        S: 'A3L',
-        format: 'pdf',
-        multiplier: 1.5,
-        drawLegend: true,
-        autoDownload: false,
-        onProgress: updateProgress,
-      });
-
-      syncHistoryToReDownloadState({ lat, lng, S: 'A3L', R: 500, fmt: 'pdf' });
-      shareCtrl.showSharePanel({ lat, lng, S: 'A3L', R: 500, fmt: 'pdf' });
-      applyCompletedState(result, 'pdf', { isDemo });
-    } catch (err) {
-      console.error('[dl-app] Geolocation export failed:', err);
-      statusEl.textContent = `❌ 生成エラー: ${err.message}`;
-      btnEl.disabled = false;
-      btnEl.textContent = '📍 再試行する';
-    }
-  };
-
-  const runCurrentLocationExport = () => {
-    if (!navigator.geolocation) {
-      updateProgress(
-        5,
-        `位置情報に非対応のため、${DEMO_LOCATION.name} のハザードマップを生成します...`,
-      );
-      executeLocationExport(DEMO_LOCATION.lat, DEMO_LOCATION.lng, true);
-      return;
-    }
-
-    btnEl.disabled = true;
-    btnEl.textContent = '📡 現在地の位置情報を取得中...';
-    updateProgress(3, 'ブラウザから現在地を取得しています（位置情報の許可が必要です）...');
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = Number(pos?.coords?.latitude);
-        const lng = Number(pos?.coords?.longitude);
-        if (
-          !Number.isFinite(lat) ||
-          !Number.isFinite(lng) ||
-          (Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001)
-        ) {
-          executeLocationExport(DEMO_LOCATION.lat, DEMO_LOCATION.lng, true);
-          return;
-        }
-        executeLocationExport(lat, lng, false);
-      },
-      () => {
-        titleEl.textContent = 'デモ地点（安堂駅周辺）のハザードマップを生成中';
-        descEl.textContent =
-          '位置情報の取得が許可されなかったか失敗したため、デモ地点として大阪府柏原市・安堂駅周辺のハザードマップを作成します。';
-        updateProgress(
-          5,
-          `位置情報を取得できなかったため、デモ地点（${DEMO_LOCATION.name}）のハザードマップを生成します...`,
-        );
-        executeLocationExport(DEMO_LOCATION.lat, DEMO_LOCATION.lng, true);
-      },
-      { enableHighAccuracy: true, timeout: 12000 },
-    );
-  };
+  const runCurrentLocationExport = createCurrentLocationRunner({
+    titleEl,
+    descEl,
+    specBoxEl,
+    btnEl,
+    statusEl,
+    shareCtrl,
+    updateProgress,
+    applyCompletedState,
+  });
 
   btnEl.addEventListener('click', runCurrentLocationExport);
   runCurrentLocationExport();

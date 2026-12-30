@@ -174,6 +174,7 @@ export function createFrameExportHandler({
 
       if (reDownloadMeta && typeof onExportCompleted === 'function') {
         await onExportCompleted({
+          blob: outputBlob,
           fileName: outputFileName,
           outW,
           outH,

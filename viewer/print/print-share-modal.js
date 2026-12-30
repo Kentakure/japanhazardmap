@@ -4,72 +4,37 @@ import { getJSTCptTs } from '../catalog/getJST.js';
 import { triggerDownload } from './print-pdf.js';
 import { buildReDownloadMeta, resolveApiPaperSpec } from './print-api-params.js';
 import { renderQrDataUrl } from './dl-share-helpers.js';
-
-function setImageSrcAndWait(imgEl, dataUrl) {
-  return new Promise((resolve) => {
-    if (!dataUrl) {
-      resolve(false);
-      return;
-    }
-    imgEl.onload = () => resolve(true);
-    imgEl.onerror = () => resolve(false);
-    imgEl.src = dataUrl;
-    if (imgEl.complete && imgEl.naturalWidth > 0) {
-      resolve(true);
-    }
-  });
-}
+import { createPrintShareModalDom, setImageSrcAndWait } from './print-share-modal-dom.js';
 
 export function createPrintShareModalController() {
-  const overlay = document.createElement('div');
-  overlay.id = 'print-share-modal-overlay';
-  overlay.className = 'print-share-modal-overlay hidden';
-  overlay.innerHTML = `
-    <div class="print-share-modal-card" role="dialog" aria-modal="true" aria-labelledby="psm-title">
-      <div class="psm-header">
-        <strong id="psm-title">✅ ダウンロード完了・この地点の共有QR / URL</strong>
-        <button type="button" id="psm-close-btn" class="psm-close-btn">✕ 閉じる</button>
-      </div>
-      <div class="psm-body">
-        <div id="psm-file-info" class="psm-file-info"></div>
-        <div class="psm-qr-wrap">
-          <div class="psm-qr-box">
-            <img id="psm-qr-img" width="148" height="148" alt="再ダウンロード用QRコード (PDF版)" />
-          </div>
-          <p class="psm-qr-caption">📱 スマホカメラで読み取ると同じ範囲のPDFを再保存できます（長押し保存可）</p>
-          <button type="button" id="psm-save-qr-btn" class="psm-secondary-btn">🖼️ QRコード画像を保存 (.png)</button>
-        </div>
-        <div class="psm-url-row">
-          <select id="psm-fmt-select" aria-label="共有URLの保存形式">
-            <option value="pdf" selected>PDF (.pdf)</option>
-            <option value="png">PNG (.png)</option>
-            <option value="jpg">JPEG (.jpg)</option>
-          </select>
-          <button type="button" id="psm-copy-btn" class="psm-primary-btn">📋 URLをコピー</button>
-        </div>
-        <input id="psm-url-input" type="text" readonly aria-label="共有URLプレビュー" />
-        <p id="psm-ds-note" class="psm-note"></p>
-      </div>
-    </div>
-  `;
-  document.body.appendChild(overlay);
-
-  const closeBtn = overlay.querySelector('#psm-close-btn');
-  const fileInfoEl = overlay.querySelector('#psm-file-info');
-  const qrImg = overlay.querySelector('#psm-qr-img');
-  const saveQrBtn = overlay.querySelector('#psm-save-qr-btn');
-  const fmtSelect = overlay.querySelector('#psm-fmt-select');
-  const copyBtn = overlay.querySelector('#psm-copy-btn');
-  const urlInput = overlay.querySelector('#psm-url-input');
-  const dsNoteEl = overlay.querySelector('#psm-ds-note');
+  const {
+    overlay,
+    closeBtn,
+    fileInfoEl,
+    reDownloadFileBtn,
+    qrImg,
+    saveQrBtn,
+    fmtSelect,
+    copyBtn,
+    urlInput,
+    dsNoteEl,
+  } = createPrintShareModalDom();
 
   let currentParams = null;
   let currentQrCanvas = null;
+  let currentOutputBlob = null;
+  let currentOutputFileName = null;
 
   const close = () => overlay.classList.add('hidden');
   closeBtn.addEventListener('click', close);
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) close();
+  });
+
+  reDownloadFileBtn.addEventListener('click', () => {
+    if (currentOutputBlob && currentOutputFileName) {
+      triggerDownload(currentOutputBlob, currentOutputFileName);
+    }
   });
 
   const refreshUrl = () => {
@@ -106,8 +71,24 @@ export function createPrintShareModalController() {
   });
 
   return {
-    async open({ fileName, outW, outH, lat, lng, S, R, fmt = 'pdf', datasets = null, pin = true }) {
+    async open({
+      blob = null,
+      fileName,
+      outW,
+      outH,
+      lat,
+      lng,
+      S,
+      R,
+      fmt = 'pdf',
+      datasets = null,
+      pin = true,
+    }) {
       currentParams = { lat, lng, S, R, datasets, pin: pin !== false };
+      currentOutputBlob = blob;
+      currentOutputFileName = fileName;
+      reDownloadFileBtn.style.display = blob ? 'block' : 'none';
+
       fileInfoEl.textContent = `保存ファイル: ${fileName} (${outW}×${outH}px)`;
       fmtSelect.value = ['pdf', 'png', 'jpg'].includes(fmt) ? fmt : 'pdf';
       refreshUrl();

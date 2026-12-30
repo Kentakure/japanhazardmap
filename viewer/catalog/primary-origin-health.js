@@ -1,14 +1,14 @@
 // public/viewer/catalog/primary-origin-health.js
 
 const PRIMARY_ORIGIN = ['https://', 'japanhazardmap', '.github.io'].join('');
-const MIRROR_DL_BASE = ['https://', 'kentakure', '.github.io/japanhazardmap/dl/'].join('');
-const PRIMARY_DL_BASE = `${PRIMARY_ORIGIN}/dl/`;
+const MIRROR_VIEWER_BASE = ['https://', 'kentakure', '.github.io/japanhazardmap/'].join('');
+const PRIMARY_VIEWER_BASE = `${PRIMARY_ORIGIN}/`;
 
 let cachedPrimaryReachable = null;
 let checkPromise = null;
 
 /**
- * 本家 https://japanhazardmap.github.io/ が到達可能か判定する（失敗時のみ false）
+ * 本家 japanhazardmap.github.io が到達可能か判定する（失敗時のみ false）
  */
 export async function checkPrimaryOriginReachable(timeoutMs = 2500) {
   if (typeof window !== 'undefined' && window.location.hostname === 'japanhazardmap.github.io') {
@@ -48,5 +48,5 @@ export function isPrimaryOriginAvailableSync() {
 }
 
 export function resolvePreferredDlBaseUrl() {
-  return isPrimaryOriginAvailableSync() ? PRIMARY_DL_BASE : MIRROR_DL_BASE;
+  return isPrimaryOriginAvailableSync() ? PRIMARY_VIEWER_BASE : MIRROR_VIEWER_BASE;
 }

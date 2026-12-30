@@ -6,7 +6,7 @@ import { checkPrimaryOriginReachable } from './catalog/primary-origin-health.js'
 import { PrintLayerOverlayController } from './print/print-layers.js';
 import { createPrintFrameController } from './print/print-frame-layout.js';
 import { createExportProgressController } from './print/print-export-progress.js';
-import { parseHazardMapApiParams, generateHazardMapDocument } from './print/print-api-engine.js';
+import { parseHazardMapApiParams } from './print/print-api-engine.js';
 import { createFrameExportHandler } from './print/print-export-handler.js';
 import { createPrintShareModalController } from './print/print-share-modal.js';
 import { mountPrintManualParamsPanel } from './print/print-manual-panel.js';
@@ -144,26 +144,35 @@ async function init() {
 
   try {
     const apiParams = parseHazardMapApiParams(new URLSearchParams(window.location.search));
-    if (apiParams) {
-      map.jumpTo({ center: [apiParams.lng, apiParams.lat], zoom: 14 });
-      await progressCtrl.start('APIパラメータからハザードマップを自動生成しています...');
-      const res = await generateHazardMapDocument({
-        lat: apiParams.lat,
-        lng: apiParams.lng,
-        R: apiParams.radiusMeters,
-        S: apiParams.paperSpec,
-        format: apiParams.format,
-        multiplier: apiParams.multiplier,
-        drawLegend: apiParams.drawLegend,
-        drawCenterPin: apiParams.drawCenterPin,
-        basemapId: apiParams.basemapId,
-        allowedDatasets: apiParams.allowedDatasets,
-        autoDownload: true,
-        onProgress: (pct, msg) => progressCtrl.update(pct, msg),
+    if (apiParams && manualPanelCtrl) {
+      await progressCtrl.start('指定パラメータの地図とハザードレイヤーを読み込んでいます...');
+      await progressCtrl.update(20, '地図の表示範囲と対象レイヤーを画面に反映しています...');
+      await manualPanelCtrl.applyApiParamsToFrame(apiParams);
+
+      // レイヤーの非同期チェックボックス処理とタイル描画完了を待機
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, 6000);
+        const checkReady = () => {
+          const pending = document.querySelectorAll(
+            '#print-layers-list input[type="checkbox"]:disabled',
+          ).length;
+          if (pending === 0 && map.loaded() && map.areTilesLoaded() && !map.isMoving()) {
+            clearTimeout(timer);
+            clearInterval(poller);
+            resolve();
+          }
+        };
+        const poller = setInterval(checkReady, 250);
+        checkReady();
       });
-      progressCtrl.finish(
-        `API出力完了: ${res.paperSpec.label} / R=${res.radiusMeters}m (${res.outW}×${res.outH}px / レイヤー${res.activeLayerCount}件)`,
-      );
+
+      if (apiParams.autoStart) {
+        await handleExport();
+      } else {
+        progressCtrl.finish(
+          `地図表示完了: ${apiParams.paperSpec.label} / R=${apiParams.radiusMeters}m（フレーム外の周辺地域も操作できます）`,
+        );
+      }
     }
   } catch (err) {
     progressCtrl.finish(`APIパラメータエラー: ${err.message}`);

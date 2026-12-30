@@ -61,3 +61,22 @@
 .dl-manual-submit:hover {
   background: #059669;
 }
+
+.dl-manual-view-map,
+.btn-dl-view-map {
+  width: 100%;
+  margin-top: 8px;
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.dl-manual-view-map:hover,
+.btn-dl-view-map:hover {
+  background: #0369a1;
+}

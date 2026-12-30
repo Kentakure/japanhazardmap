@@ -8,7 +8,7 @@ import {
   normalizeDatasetList,
 } from './print-api-params.js';
 import { buildManualParamsDetails } from './dl-manual-form.js';
-import { getPrintFrameBBox } from './print-frame-geo.js';
+import { applyParamsToPrintFrame } from './print-manual-apply.js';
 
 export function mountPrintManualParamsPanel({
   map,
@@ -37,6 +37,15 @@ export function mountPrintManualParamsPanel({
   manualCtrl.details.classList.add('print-manual-box');
   hostSection.appendChild(manualCtrl.details);
 
+  const sharedContext = {
+    map,
+    frameEl,
+    formatSelect,
+    statusEl,
+    layerController,
+    manualCtrl,
+  };
+
   const applyPreviewFromInputs = async () => {
     const raw = manualCtrl.readValues();
     const lat = normalizeCoord6(raw.lat);
@@ -55,65 +64,18 @@ export function mountPrintManualParamsPanel({
 
     const paperSpec = resolveApiPaperSpec(raw.S) || resolveApiPaperSpec('A3L');
     const radiusMeters = normalizeRadiusMeters(raw.R, 500);
-    const fmt = raw.fmt === 'jpg' ? 'jpeg' : raw.fmt;
     const parsedDs = normalizeDatasetList(raw.datasets);
-    const dsList = parsedDs.length > 0 ? parsedDs : ['ALL'];
-    const shouldPin = raw.pin !== false;
 
-    // 1. 用紙ラジオボタン・保存形式・押しピンチェックボックスを同期
-    const radio = document.querySelector(`input[name="paper"][value="${paperSpec.key}"]`);
-    if (radio && !radio.checked) {
-      radio.checked = true;
-      radio.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-    if (formatSelect && [...formatSelect.options].some((o) => o.value === fmt)) {
-      formatSelect.value = fmt;
-    }
-    const drawPinChk = document.getElementById('chk-draw-center-pin');
-    if (drawPinChk && drawPinChk.checked !== shouldPin) {
-      drawPinChk.checked = shouldPin;
-      drawPinChk.dispatchEvent(new Event('change', { bubbles: true }));
-    }
-
-    manualCtrl.writeValues({
+    return applyParamsToPrintFrame({
+      ...sharedContext,
       lat,
       lng,
-      S: paperSpec.key,
-      R: radiusMeters,
-      fmt: raw.fmt,
-      datasets: parsedDs,
-      pin: shouldPin,
+      paperSpec,
+      radiusMeters,
+      rawFmt: raw.fmt,
+      parsedDs,
+      shouldPin: raw.pin !== false,
     });
-
-    // 2. 赤枠サイズに合わせてズームレベルを逆算し地図中心を移動（URL遷移なし）
-    await new Promise((r) => requestAnimationFrame(r));
-    const frameRect = frameEl.getBoundingClientRect();
-    const shortSidePx = Math.max(120, Math.min(frameRect.width, frameRect.height));
-    const latRad = (lat * Math.PI) / 180;
-    const metersPerCssPx = (2 * radiusMeters) / shortSidePx;
-    const targetZoom = Math.max(
-      11,
-      Math.min(18, Math.log2((156543.03392 * Math.cos(latRad)) / metersPerCssPx)),
-    );
-
-    map.jumpTo({ center: [lng, lat], zoom: targetZoom });
-
-    // 3. 赤枠内のレイヤーを自動検索（datasets指定時は該当カテゴリ＋支援レイヤーを自動チェック）
-    if (layerController) {
-      layerController.requestedDatasets = dsList.length > 0 ? dsList : null;
-      await new Promise((r) => map.once('idle', r));
-      const frameBBox = getPrintFrameBBox(map, frameEl);
-      await layerController._loadLayersForBBox(
-        frameBBox,
-        () => `プレビュー範囲 (lat=${lat.toFixed(6)}, lng=${lng.toFixed(6)} / R=${radiusMeters}m)`,
-        { autoSelectDatasets: dsList.length > 0 ? new Set(dsList) : null },
-      );
-    }
-
-    if (statusEl) {
-      statusEl.textContent = `プレビュー反映完了: lat=${lat.toFixed(6)}, lng=${lng.toFixed(6)} / ${paperSpec.label} / R=${radiusMeters}m`;
-    }
-    return { lat, lng, paperSpec, radiusMeters, dsList };
   };
 
   manualCtrl.previewBtn?.addEventListener('click', () => {
@@ -135,6 +97,21 @@ export function mountPrintManualParamsPanel({
   return {
     syncFromCurrentFrame(lat, lng, paperKey, radiusMeters, fmt, datasets = null, pin = true) {
       manualCtrl.writeValues({ lat, lng, S: paperKey, R: radiusMeters, fmt, datasets, pin });
+    },
+    async applyApiParamsToFrame(apiParams) {
+      const parsedDs = apiParams.allowedDatasets ? Array.from(apiParams.allowedDatasets) : [];
+      return applyParamsToPrintFrame({
+        ...sharedContext,
+        lat: apiParams.lat,
+        lng: apiParams.lng,
+        paperSpec: apiParams.paperSpec,
+        radiusMeters: apiParams.radiusMeters,
+        rawFmt: apiParams.format,
+        parsedDs,
+        shouldPin: apiParams.drawCenterPin !== false,
+        scaleMultiplier: apiParams.multiplier,
+        shouldLegend: apiParams.drawLegend,
+      });
     },
   };
 }

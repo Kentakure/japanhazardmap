@@ -57,6 +57,11 @@ export function buildManualParamsDetails({
     ? `<button type="button" id="${prefix}-preview-btn" class="dl-manual-preview">👁️ 赤枠にプレビュー反映</button>`
     : '';
 
+  const viewMapHtml =
+    prefix === 'manual'
+      ? `<button type="button" id="${prefix}-view-map-btn" class="dl-manual-view-map">🗺️ 上記の設定で地図画面を見る</button>`
+      : '';
+
   details.innerHTML = `
     <summary>${summaryText}</summary>
     <p class="dl-share-note" style="margin:6px 0 8px;">${desc}</p>
@@ -89,7 +94,7 @@ export function buildManualParamsDetails({
         <input id="${prefix}-pin" type="checkbox" checked />
         <span>中心座標に押しピン（📍）を印字（OFF時は pin=0）</span>
       </label>
-      <div class="dl-manual-actions">${previewHtml}<button type="submit" class="dl-manual-submit">${submitLabel}</button></div>
+      <div class="dl-manual-actions">${previewHtml}<button type="submit" class="dl-manual-submit">${submitLabel}</button>${viewMapHtml}</div>
     </form>
   `;
 
@@ -105,6 +110,7 @@ export function buildManualParamsDetails({
     details,
     form: details.querySelector(`#${prefix}-form`),
     previewBtn: includePreviewBtn ? details.querySelector(`#${prefix}-preview-btn`) : null,
+    viewMapBtn: prefix === 'manual' ? details.querySelector(`#${prefix}-view-map-btn`) : null,
     readValues() {
       const rawDs = document.getElementById(`${prefix}-datasets`).value.trim();
       const pinEl = document.getElementById(`${prefix}-pin`);

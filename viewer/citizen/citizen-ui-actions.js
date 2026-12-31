@@ -7,6 +7,19 @@ import { initAboutSiteModal } from './about-modal.js';
 const MIRROR_SITE_PREFIX = '/japanhazardmap';
 const VIEWER_ROOT_PATHS = ['/', '/dl/', '/print/', '/MSAB-PD/', '/layers/', '/none/'];
 
+export function resolveCatalogSourcesPageUrl() {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') {
+      return '/catalog/sources.html';
+    }
+  }
+  if (isKentakureMirrorHost()) {
+    return ['https://', 'kentakure', '.github.io/catalog/sources.html'].join('');
+  }
+  return ['https://', 'japanhazardmap', '.github.io/catalog/sources.html'].join('');
+}
+
 export function rewriteMirrorNavLinks(rootEl = document) {
   if (!isKentakureMirrorHost() || !rootEl) return;
   for (const anchor of rootEl.querySelectorAll('a[href^="/"]')) {
@@ -83,12 +96,15 @@ export function injectDrawerHeaderButtons(drawer, btnDrawerClose) {
 
 function sortTopbarRightItems(rightBox) {
   const aboutBtn = rightBox.querySelector('#btn-about-site');
+  const sourcesLink = rightBox.querySelector('[data-ws-link="catalog-sources"]');
   const msabDlBtn = rightBox.querySelector('#btn-msab-bulk-dl');
   const orgLink = rightBox.querySelector('[data-ws-link="github-org"]');
   const closeBtn = rightBox.querySelector('#btn-topbar-close');
   const navLinks = Array.from(rightBox.querySelectorAll('a.topbar-nav-link'));
 
-  const ordered = [aboutBtn, msabDlBtn, orgLink, ...navLinks, closeBtn].filter(Boolean);
+  const ordered = [aboutBtn, sourcesLink, msabDlBtn, orgLink, ...navLinks, closeBtn].filter(
+    Boolean,
+  );
   for (const el of ordered) {
     rightBox.appendChild(el);
   }
@@ -100,6 +116,18 @@ export async function renderTopbarWorkspaceLinks(topbar) {
 
   const rightBox = topbar?.querySelector('.topbar-right');
   if (!rightBox) return;
+
+  if (!rightBox.querySelector('[data-ws-link="catalog-sources"]')) {
+    const srcLink = document.createElement('a');
+    srcLink.href = resolveCatalogSourcesPageUrl();
+    srcLink.target = '_blank';
+    srcLink.rel = 'noopener noreferrer';
+    srcLink.dataset.wsLink = 'catalog-sources';
+    srcLink.className = 'topbar-github-link';
+    srcLink.textContent = '📊 データ出典・基準年度';
+    srcLink.title = '収録ハザードデータの原典提供元・基準年度一覧を開く';
+    rightBox.appendChild(srcLink);
+  }
 
   if (!rightBox.querySelector('[data-ws-link="github-org"]')) {
     const ws = await getWorkspaceViewerConfig();

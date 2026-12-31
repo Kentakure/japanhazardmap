@@ -2,6 +2,7 @@
 
 import { resolveHazardStyle, resolveHazardJapaneseName } from '../map/hazard-styles.js';
 import { resolveCodeListStyleSpec } from '../adapters/ksj-codelist-styles.js';
+import { extractLayerSourceAndDate } from './print-legend-source.js';
 
 export function createPrintLayerRow({
   layer,
@@ -24,10 +25,8 @@ export function createPrintLayerRow({
   label.style.minWidth = '0';
 
   const cb = document.createElement('input');
-
   cb.id = `print-layer-cb-${String(layer.id).replace(/[^A-Za-z0-9_-]/g, '_')}`;
   cb.name = cb.id;
-
   cb.type = 'checkbox';
   cb.checked = activeLayers.has(layer.id);
   if (!representativeIds || representativeIds.has(layer.id)) {
@@ -55,13 +54,28 @@ export function createPrintLayerRow({
     swatch.style.border = `1px solid ${preset.lineColor}`;
   }
 
+  const textWrap = document.createElement('span');
+  textWrap.style.display = 'flex';
+  textWrap.style.flexDirection = 'column';
+  textWrap.style.gap = '3px';
+  textWrap.style.minWidth = '0';
+
   const jaName = resolveHazardJapaneseName(layer);
   const fileLabel = layer.fileName || layer.id;
   const span = document.createElement('span');
   span.style.wordBreak = 'break-all';
   span.textContent = jaName !== fileLabel ? `${jaName} (${fileLabel})` : fileLabel;
+  textWrap.appendChild(span);
 
-  label.append(cb, swatch, span);
+  const sourceInfo = extractLayerSourceAndDate(layer);
+  if (sourceInfo?.shortTag) {
+    const sourceBadge = document.createElement('span');
+    sourceBadge.className = 'layer-source-badge';
+    sourceBadge.textContent = `📊 ${sourceInfo.shortTag}`;
+    textWrap.appendChild(sourceBadge);
+  }
+
+  label.append(cb, swatch, textWrap);
   row.appendChild(label);
 
   const zoomBtn = document.createElement('button');

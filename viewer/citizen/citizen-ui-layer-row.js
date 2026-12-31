@@ -1,6 +1,7 @@
 // public/viewer/citizen/citizen-ui-layer-row.js
 
 import { resolveHazardStyle } from '../map/hazard-styles.js';
+import { extractLayerSourceAndDate } from '../print/print-legend-source.js';
 
 export function isMsabLayer(layer) {
   const pid = String(layer?.pipelineId || '').toUpperCase();
@@ -30,10 +31,8 @@ export function createCitizenLayerRow(
   label.style.minWidth = '0';
 
   const checkbox = document.createElement('input');
-
   checkbox.id = `citizen-layer-cb-${String(layer.id).replace(/[^A-Za-z0-9_-]/g, '_')}`;
   checkbox.name = checkbox.id;
-
   checkbox.type = 'checkbox';
 
   const isAdminPolygon =
@@ -51,10 +50,25 @@ export function createCitizenLayerRow(
   swatch.style.backgroundColor = stylePreset.fillColor;
   swatch.style.border = `1px solid ${stylePreset.lineColor}`;
 
+  const textWrap = document.createElement('span');
+  textWrap.style.display = 'flex';
+  textWrap.style.flexDirection = 'column';
+  textWrap.style.gap = '3px';
+  textWrap.style.minWidth = '0';
+
   const text = document.createElement('span');
   text.textContent = `${layer.titleJa || layer.datasetId} (${layer.fileName})`;
+  textWrap.appendChild(text);
 
-  label.append(checkbox, swatch, text);
+  const sourceInfo = extractLayerSourceAndDate(layer);
+  if (sourceInfo?.shortTag) {
+    const sourceBadge = document.createElement('span');
+    sourceBadge.className = 'layer-source-badge';
+    sourceBadge.textContent = `📊 ${sourceInfo.shortTag}`;
+    textWrap.appendChild(sourceBadge);
+  }
+
+  label.append(checkbox, swatch, textWrap);
   row.appendChild(label);
 
   const actionsBox = document.createElement('div');

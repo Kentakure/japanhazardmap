@@ -4,7 +4,7 @@ import { drawRoundPushpinU1F4CD } from './print-center-pin.js';
 import { collectLegendEntries } from './print-legend-entries.js';
 
 const LEGEND_DISCLAIMER_TEXT =
-  '※掲載データは各原典の公開時点の情報です。最新の指定状況は必ず各自治体の公式ハザードマップもご確認ください。';
+  '※公開時点の情報です。最新の指定状況は各自治体の公式ハザードマップもご確認ください。';
 
 function wrapCanvasTextLines(ctx, text, maxWidth) {
   const chars = Array.from(text);
@@ -24,7 +24,7 @@ function wrapCanvasTextLines(ctx, text, maxWidth) {
 }
 
 /**
- * 出力Canvasの左下に重ね合わせ済みレイヤーの凡例ボックスを描画する（スマホ縦長対応サイズ）
+ * 出力Canvasの左下に重ね合わせ済みレイヤーの凡例ボックスを描画する（地図の視認性を妨げないコンパクト設計）
  */
 export function drawActiveLayersLegend(
   ctx,
@@ -42,14 +42,14 @@ export function drawActiveLayersLegend(
   if (!drawCenterPin && (!activeLayers || activeLayers.size === 0)) return null;
 
   const refDim = Math.max(outW, outH);
-  const fontSize = Math.max(15, Math.round(refDim * 0.0105));
-  const lineHeight = Math.round(fontSize * 1.55);
-  const pad = Math.round(fontSize * 0.65);
-  const swatchSize = Math.round(fontSize * 1.15);
-  const gap = Math.round(fontSize * 0.55);
+  const fontSize = Math.max(11, Math.round(refDim * 0.0074));
+  const lineHeight = Math.round(fontSize * 1.36);
+  const pad = Math.round(fontSize * 0.55);
+  const swatchSize = Math.round(fontSize * 1.05);
+  const gap = Math.round(fontSize * 0.45);
 
   ctx.font = `bold ${fontSize}px sans-serif`;
-  const headerText = '【表示レイヤー凡例・出典】';
+  const headerText = '【凡例・データ出典】';
   const headerW = ctx.measureText(headerText).width;
 
   ctx.font = `${fontSize}px sans-serif`;
@@ -66,12 +66,12 @@ export function drawActiveLayersLegend(
 
   if (entries.length === 0) return null;
 
-  const disclaimerFontSize = Math.max(11, Math.round(fontSize * 0.78));
-  const disclaimerLineHeight = Math.round(disclaimerFontSize * 1.38);
-  const disclaimerTopGap = Math.round(fontSize * 0.45);
+  const disclaimerFontSize = Math.max(9, Math.round(fontSize * 0.78));
+  const disclaimerLineHeight = Math.round(disclaimerFontSize * 1.3);
+  const disclaimerTopGap = Math.round(fontSize * 0.35);
 
-  const scaleReserveH = Math.round(fontSize * 6.8);
-  const maxAllowedH = Math.max(lineHeight * 3, outH - safeMargin * 2 - scaleReserveH);
+  const scaleReserveH = Math.round(fontSize * 6.5);
+  const maxAllowedH = Math.max(lineHeight * 4, outH - safeMargin * 2 - scaleReserveH);
   const reservedDisclaimerH = disclaimerTopGap + disclaimerLineHeight * 2;
   const maxRowsPerCol = Math.max(
     1,
@@ -81,12 +81,12 @@ export function drawActiveLayersLegend(
   const numCols = Math.max(1, Math.ceil(entries.length / maxRowsPerCol));
   const rowsInFirstCol = Math.min(entries.length, maxRowsPerCol);
 
-  const maxAllowedTotalW = Math.round(outW * 0.74);
-  const colGap = Math.round(fontSize * 1.0);
+  const maxAllowedTotalW = Math.round(outW * 0.46);
+  const colGap = Math.round(fontSize * 0.85);
   const rawColW = maxTextW;
   const colW = Math.min(
     rawColW,
-    Math.max(120, Math.floor((maxAllowedTotalW - pad * 2 - colGap * (numCols - 1)) / numCols)),
+    Math.max(100, Math.floor((maxAllowedTotalW - pad * 2 - colGap * (numCols - 1)) / numCols)),
   );
 
   const innerContentW = colW * numCols + colGap * (numCols - 1);
@@ -94,7 +94,7 @@ export function drawActiveLayersLegend(
   const disclaimerLines = wrapCanvasTextLines(
     ctx,
     LEGEND_DISCLAIMER_TEXT,
-    Math.max(180, innerContentW),
+    Math.max(150, innerContentW),
   );
   const actualDisclaimerH = disclaimerTopGap + disclaimerLines.length * disclaimerLineHeight;
 
@@ -103,10 +103,10 @@ export function drawActiveLayersLegend(
   const boxX = safeMargin;
   const boxY = Math.max(safeMargin + scaleReserveH, outH - boxH - safeMargin);
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
   ctx.fillRect(boxX, boxY, boxW, boxH);
   ctx.strokeStyle = '#64748b';
-  ctx.lineWidth = Math.max(1.2, Math.round(refDim * 0.0009));
+  ctx.lineWidth = Math.max(1, Math.round(refDim * 0.0007));
   ctx.strokeRect(boxX, boxY, boxW, boxH);
 
   ctx.fillStyle = '#0f172a';
@@ -123,7 +123,7 @@ export function drawActiveLayersLegend(
 
     if (entry.kind === 'groupHeader') {
       ctx.fillStyle = '#0f172a';
-      ctx.font = `bold ${Math.max(12, Math.round(fontSize * 0.92))}px sans-serif`;
+      ctx.font = `bold ${Math.max(10, Math.round(fontSize * 0.94))}px sans-serif`;
       ctx.fillText(entry.label, itemX, rowY + fontSize, colW);
       return;
     }
@@ -164,7 +164,7 @@ export function drawActiveLayersLegend(
   // 凡例ボックス最下部に免責事項を描画
   const disclaimerStartY = boxY + pad + lineHeight * (rowsInFirstCol + 1) + disclaimerTopGap;
   ctx.strokeStyle = '#cbd5e1';
-  ctx.lineWidth = Math.max(1, Math.round(refDim * 0.0007));
+  ctx.lineWidth = Math.max(0.8, Math.round(refDim * 0.0005));
   ctx.beginPath();
   ctx.moveTo(boxX + pad, disclaimerStartY - Math.round(disclaimerTopGap * 0.45));
   ctx.lineTo(boxX + boxW - pad, disclaimerStartY - Math.round(disclaimerTopGap * 0.45));

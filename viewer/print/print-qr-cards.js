@@ -5,22 +5,26 @@ import { buildMirrorUrlCandidates } from '../catalog/mirror-url-resolver.js';
 import { buildReDownloadMeta } from './print-api-params.js';
 import { generateQrMatrix, drawQrMatrixOnCanvas } from './qr-encoder.js';
 
-const JHM_QR_SVG = [
+const JHM_SQ_QR_SVG = [
   'https://',
   'japanhazardmap',
-  '.github.io/qrcodes/japanhazardmap_qrcode.svg',
+  '.github.io/qrcodes/japanhazardmap_s_q_qrcode.svg',
 ].join('');
-const JHM_QR_PNG = [
+const JHM_SQ_QR_PNG = [
   'https://',
   'japanhazardmap',
-  '.github.io/qrcodes/japanhazardmap_qrcode.png',
+  '.github.io/qrcodes/japanhazardmap_s_q_qrcode.png',
 ].join('');
 
 const QR_CANDIDATE_URLS = [
+  new URL('../../qrcodes/japanhazardmap_s_q_qrcode.svg', import.meta.url).href,
+  new URL('../../qrcodes/japanhazardmap_s_q_qrcode.png', import.meta.url).href,
+  new URL('../../app-icons/japanhazardmap_s_q_qrcode.svg', import.meta.url).href,
+  new URL('../../app-icons/japanhazardmap_s_q_qrcode.png', import.meta.url).href,
   new URL('../../qrcodes/japanhazardmap_qrcode.svg', import.meta.url).href,
   new URL('../../qrcodes/japanhazardmap_qrcode.png', import.meta.url).href,
-  ...buildMirrorUrlCandidates(JHM_QR_SVG),
-  ...buildMirrorUrlCandidates(JHM_QR_PNG),
+  ...buildMirrorUrlCandidates(JHM_SQ_QR_SVG),
+  ...buildMirrorUrlCandidates(JHM_SQ_QR_PNG),
 ];
 
 let cachedQrImage = null;

@@ -66,34 +66,70 @@
         ▼ メニュー表示
       </button>
       <main class="dl-card">
-        <span class="dl-badge">R = 500m / S = A3L（A3横長）固定</span>
+        <span class="dl-badge">R = 500m / S = A3L（A3横長）</span>
         <h2 id="dl-title">現在地のハザードマップを自動保存</h2>
         <p id="dl-desc" class="dl-desc">
-          位置情報を許可すると、現在地を中心に東西南北500m（1km×1km＋A3横長延長領域）のハザードマップPDFを自動生成して端末へ保存します。
+          位置情報を許可すると、現在地を中心に指定半径（既定500m・A3横長）のハザードマップPDFを自動生成して端末へ保存します。
         </p>
         <div id="dl-spec-box" class="dl-spec-box">
           • 出力範囲: 中心から東西南北 500m（4R² = 1,000,000㎡ 保証）<br />
           • 用紙設定: A3 横長（420mm × 297mm / コンビニで印刷できる実寸PDF）
         </div>
+
+        <div id="dl-radius-presets" class="dl-radius-presets" aria-label="出力範囲の切り替え">
+          <div class="dl-preset-heading">📏 出力範囲を切り替えて即生成（用途別プリセット）</div>
+          <div class="dl-preset-grid">
+            <button type="button" class="dl-preset-btn active" data-radius="500">
+              <span class="dl-preset-r">半径 500m（四方1km）</span>
+              <span class="dl-preset-use">要配慮者・自宅周辺（個別避難計画）</span>
+            </button>
+            <button type="button" class="dl-preset-btn" data-radius="1000">
+              <span class="dl-preset-r">半径 1km（四方2km）</span>
+              <span class="dl-preset-use">一般避難・町内/学区（避難所・河川）</span>
+            </button>
+            <button type="button" class="dl-preset-btn" data-radius="2000">
+              <span class="dl-preset-r">半径 2km（四方4km）</span>
+              <span class="dl-preset-use">事業所・店舗BCP（周辺河川・避難路）</span>
+            </button>
+            <button type="button" class="dl-preset-btn" data-radius="3000">
+              <span class="dl-preset-r">半径 3km（四方6km）</span>
+              <span class="dl-preset-use">広域BCP・帰宅困難対策（緊急輸送道路）</span>
+            </button>
+          </div>
+        </div>
+
         <button id="btn-dl-now" type="button">📍 現在地を取得してPDFを保存</button>
 
-        <p class="dl-privacy-note">
-          🔒
-          <strong>プライバシー保護：</strong
-          >取得した現在地はご利用端末のブラウザ内でのみ処理され、外部サーバーへの送信・記録・保存は一切行いません。詳細は
-          <a
-            href="https://github.com/Kentakure/japanhazardmap.github.io"
-            target="_blank"
-            rel="noopener noreferrer"
-            >GitHub の公開ソースコード</a
-          >、収録データの原典・年度は
-          <a
-            href="https://japanhazardmap.github.io/catalog/sources.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            >📊 データ出典・基準年度一覧</a
-          >をご覧ください。
-        </p>
+        <div class="dl-privacy-note">
+          <p style="margin: 0 0 6px">
+            🔒
+            <strong>プライバシーと位置情報の取り扱い：</strong
+            >取得した現在地はご利用端末のブラウザ内でのみ処理され、外部サーバーへの送信・記録・保存は一切行いません。出力PDFのQRコードや共有URLには中心座標が含まれるため、ご自宅周辺の地図はSNS等の公開の場には載せず、ご家族・支援者・事業所関係者間でのみ共有してください。
+          </p>
+          <p style="margin: 0">
+            ⚠️
+            <strong>防災上の注意：</strong
+            >地震の揺れやすさ・液状化等は収録対象外です。また一部データは未整備の地域があるため、地図上の白抜きは安全を意味しません。必ず各自治体の公式ハザードマップもあわせてご確認ください（<a
+              href="../docs/guide/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >📖 操作ガイド</a
+            >
+            /
+            <a href="../docs/samples/" target="_blank" rel="noopener noreferrer">🖼️ 出力サンプル</a>
+            /
+            <a href="../catalog/sources.html" target="_blank" rel="noopener noreferrer"
+              >📊 データ出典・基準年度一覧</a
+            >
+            /
+            <a
+              href="https://github.com/Kentakure/japanhazardmap.github.io"
+              target="_blank"
+              rel="noopener noreferrer"
+              >GitHub 公開ソースコード</a
+            >）。
+          </p>
+        </div>
 
         <div id="progress-wrap" class="progress-wrap">
           <div class="progress-track">

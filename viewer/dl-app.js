@@ -5,7 +5,7 @@ import { checkPrimaryOriginReachable } from './catalog/primary-origin-health.js'
 import { DEMO_LOCATION } from './citizen/citizen-geo.js';
 import { triggerDownload, isAppleTouchDevice } from './print/print-pdf.js';
 import { parseHazardMapApiParams } from './print/print-api-engine.js';
-import { buildReDownloadMeta } from './print/print-api-params.js';
+import { buildReDownloadMeta, normalizeRadiusMeters } from './print/print-api-params.js';
 import { mountShareAndManualControls } from './print/dl-share-ui.js';
 import { runApiParamsMode } from './print/dl-api-runner.js';
 import { createCurrentLocationRunner } from './print/dl-location-runner.js';
@@ -24,6 +24,24 @@ async function init() {
   const progressWrap = document.getElementById('progress-wrap');
   const progressBar = document.getElementById('progress-bar');
   const statusEl = document.getElementById('dl-status');
+  const presetBtns = Array.from(document.querySelectorAll('#dl-radius-presets .dl-preset-btn'));
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const rawQueryR = urlParams.get('R') ?? urlParams.get('r');
+  let selectedRadius = rawQueryR ? normalizeRadiusMeters(rawQueryR, 500) : 500;
+
+  const syncPresetUi = (radiusMeters, paperLabel = 'A3L（A3横長）') => {
+    selectedRadius = normalizeRadiusMeters(radiusMeters, 500);
+    if (badgeEl) {
+      badgeEl.textContent = `R = ${selectedRadius}m / S = ${paperLabel}`;
+    }
+    for (const btn of presetBtns) {
+      const btnR = Number(btn.dataset.radius);
+      btn.classList.toggle('active', btnR === selectedRadius);
+    }
+  };
+
+  syncPresetUi(selectedRadius);
 
   const viewMapTopBtn = document.createElement('button');
   viewMapTopBtn.id = 'btn-dl-view-map';
@@ -106,7 +124,7 @@ async function init() {
 
   let apiParams = null;
   try {
-    apiParams = parseHazardMapApiParams(new URLSearchParams(window.location.search));
+    apiParams = parseHazardMapApiParams(urlParams);
   } catch (err) {
     progressWrap.classList.add('active');
     statusEl.textContent = `パラメータエラー: ${err.message}`;
@@ -114,6 +132,23 @@ async function init() {
   }
 
   if (apiParams) {
+    syncPresetUi(
+      apiParams.radiusMeters,
+      `${apiParams.paperSpec.key.replace('_', '')}（${String(apiParams.paperSpec.label || '').split(' (')[0]}）`,
+    );
+
+    for (const btn of presetBtns) {
+      btn.addEventListener('click', () => {
+        const nextR = Number(btn.dataset.radius);
+        if (!Number.isFinite(nextR)) return;
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('R', String(nextR));
+        nextUrl.searchParams.delete('r');
+        nextUrl.searchParams.set('auto', '1');
+        window.location.assign(nextUrl.toString());
+      });
+    }
+
     const dsArray = apiParams.allowedDatasets ? Array.from(apiParams.allowedDatasets) : null;
     syncTopViewMapButton({
       lat: apiParams.lat,
@@ -149,10 +184,21 @@ async function init() {
     shareCtrl,
     updateProgress,
     applyCompletedState,
+    getSelectedRadius: () => selectedRadius,
+    onRadiusSynced: (r) => syncPresetUi(r),
   });
 
-  btnEl.addEventListener('click', runCurrentLocationExport);
-  runCurrentLocationExport();
+  for (const btn of presetBtns) {
+    btn.addEventListener('click', () => {
+      const nextR = Number(btn.dataset.radius);
+      if (!Number.isFinite(nextR)) return;
+      syncPresetUi(nextR);
+      runCurrentLocationExport({ reuseCachedCoords: true });
+    });
+  }
+
+  btnEl.addEventListener('click', () => runCurrentLocationExport({ reuseCachedCoords: false }));
+  runCurrentLocationExport({ reuseCachedCoords: false });
 }
 
 init();

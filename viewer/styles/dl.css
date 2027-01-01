@@ -152,3 +152,71 @@ body {
   color: #38bdf8;
   text-decoration: underline;
 }
+
+.dl-radius-presets {
+  margin-bottom: 14px;
+}
+
+.dl-preset-heading {
+  font-size: 11.5px;
+  font-weight: bold;
+  color: #93c5fd;
+  margin-bottom: 6px;
+}
+
+.dl-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dl-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #e2e8f0;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.dl-preset-btn:hover {
+  border-color: #38bdf8;
+  background: #172554;
+}
+
+.dl-preset-btn.active {
+  border-color: #38bdf8;
+  background: #0c4a6e;
+  color: #ffffff;
+  box-shadow: 0 0 0 1px #38bdf8;
+}
+
+.dl-preset-r {
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.dl-preset-use {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  line-height: 1.3;
+}
+
+.dl-preset-btn.active .dl-preset-use {
+  color: #bae6fd;
+}
+
+@media (max-width: 440px) {
+  .dl-preset-grid {
+    grid-template-columns: 1fr;
+  }
+}

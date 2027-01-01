@@ -41,9 +41,21 @@
     <header id="topbar">
       <h1>Japan Hazard Map - Map Only (/none)</h1>
       <div class="topbar-action-group">
-        <a href="../dl/" class="topbar-action-btn btn-dl-quick">💾 現在地PDF即保存</a>
+        <select
+          id="topbar-dl-preset-select"
+          class="topbar-dl-select"
+          aria-label="現在地PDF即保存の範囲を選択"
+          title="範囲を選ぶと現在地周辺のA3横長ハザードマップPDFを即保存します"
+        >
+          <option value="" selected>💾 現在地PDF即保存（範囲を選択） ▾</option>
+          <option value="500">500m：要配慮者・自宅周辺（個別避難計画）</option>
+          <option value="1000">1km：一般避難・町内/学区（避難所・河川）</option>
+          <option value="2000">2km：事業所・店舗BCP（周辺河川・避難路）</option>
+          <option value="3000">3km：広域BCP・帰宅困難対策（緊急輸送道路）</option>
+        </select>
         <a href="../print/" class="topbar-action-btn btn-print-output">🏪 コンビニ印刷用出力</a>
       </div>
+
       <div class="topbar-right">
         <a href="../" class="topbar-nav-link">← トップへ戻る</a>
         <a href="../MSAB-PD/" class="topbar-nav-link"

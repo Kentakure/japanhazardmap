@@ -2,7 +2,7 @@
 
 import { DEMO_LOCATION } from '../citizen/citizen-geo.js';
 import { generateHazardMapDocument } from './print-api-engine.js';
-import { formatCoord6 } from './print-api-params.js';
+import { formatCoord6, normalizeRadiusMeters } from './print-api-params.js';
 import { syncHistoryToReDownloadState } from './dl-share-ui.js';
 
 export function createCurrentLocationRunner({
@@ -14,30 +14,39 @@ export function createCurrentLocationRunner({
   shareCtrl,
   updateProgress,
   applyCompletedState,
+  getSelectedRadius = () => 500,
+  onRadiusSynced = null,
 }) {
+  let cachedCoords = null;
+
   const executeLocationExport = async (lat, lng, isDemo = false) => {
+    const radiusMeters = normalizeRadiusMeters(getSelectedRadius(), 500);
+    const areaSqm = (4 * radiusMeters * radiusMeters).toLocaleString();
+    onRadiusSynced?.(radiusMeters);
+
     const coordLabel = isDemo
       ? `${DEMO_LOCATION.name} / lat=${formatCoord6(lat)}, lng=${formatCoord6(lng)}`
       : `lat=${formatCoord6(lat)}, lng=${formatCoord6(lng)}`;
 
     specBoxEl.innerHTML =
       `• 取得座標: ${coordLabel}<br />` +
-      `• 出力範囲: 中心から東西南北 500m（4R² = 1,000,000㎡ 保証）<br />` +
+      `• 出力範囲: 中心から東西南北 ${radiusMeters}m（4R² = ${areaSqm}㎡ 保証）<br />` +
       `• 用紙設定: A3 横長（420mm × 297mm / コンビニ印刷実寸PDF）<br />` +
       `• 対象カテゴリ: ALL（全代表ハザード・防災情報一括）（＋避難施設・伝承碑・緊急輸送道路を自動重ね合わせ）`;
 
     btnEl.disabled = true;
-    btnEl.textContent = '⏳ ハザードマップを生成中...';
+    btnEl.textContent = `⏳ 半径${radiusMeters}mのハザードマップを生成中...`;
 
     try {
       const result = await generateHazardMapDocument({
         lat,
         lng,
-        R: 500,
+        R: radiusMeters,
         S: 'A3L',
         format: 'pdf',
         multiplier: 1.5,
         drawLegend: true,
+        isDemoLocation: isDemo,
         allowedDatasets: new Set(['ALL']),
         autoDownload: false,
         onProgress: updateProgress,
@@ -47,7 +56,7 @@ export function createCurrentLocationRunner({
         lat,
         lng,
         S: 'A3L',
-        R: 500,
+        R: radiusMeters,
         fmt: 'pdf',
         datasets: ['ALL'],
       });
@@ -55,7 +64,7 @@ export function createCurrentLocationRunner({
         lat,
         lng,
         S: 'A3L',
-        R: 500,
+        R: radiusMeters,
         fmt: 'pdf',
         datasets: ['ALL'],
       });
@@ -68,8 +77,14 @@ export function createCurrentLocationRunner({
     }
   };
 
-  return function runCurrentLocationExport() {
+  return function runCurrentLocationExport({ reuseCachedCoords = false } = {}) {
+    if (reuseCachedCoords && cachedCoords) {
+      executeLocationExport(cachedCoords.lat, cachedCoords.lng, cachedCoords.isDemo);
+      return;
+    }
+
     if (!navigator.geolocation) {
+      cachedCoords = { lat: DEMO_LOCATION.lat, lng: DEMO_LOCATION.lng, isDemo: true };
       updateProgress(
         5,
         `位置情報に非対応のため、${DEMO_LOCATION.name} のハザードマップを生成します...`,
@@ -91,12 +106,15 @@ export function createCurrentLocationRunner({
           !Number.isFinite(lng) ||
           (Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001)
         ) {
+          cachedCoords = { lat: DEMO_LOCATION.lat, lng: DEMO_LOCATION.lng, isDemo: true };
           executeLocationExport(DEMO_LOCATION.lat, DEMO_LOCATION.lng, true);
           return;
         }
+        cachedCoords = { lat, lng, isDemo: false };
         executeLocationExport(lat, lng, false);
       },
       () => {
+        cachedCoords = { lat: DEMO_LOCATION.lat, lng: DEMO_LOCATION.lng, isDemo: true };
         titleEl.textContent = 'デモ地点（安堂駅周辺）のハザードマップを生成中';
         descEl.textContent =
           '位置情報の取得が許可されなかったか失敗したため、デモ地点として大阪府柏原市・安堂駅周辺のハザードマップを作成します。';

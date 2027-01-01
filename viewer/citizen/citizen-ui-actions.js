@@ -20,11 +20,54 @@ export function resolveCatalogSourcesPageUrl() {
   return ['https://', 'japanhazardmap', '.github.io/catalog/sources.html'].join('');
 }
 
+export function resolveDocsBaseUrl() {
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') {
+      return '/docs';
+    }
+  }
+  if (isKentakureMirrorHost()) {
+    return ['https://', 'kentakure', '.github.io/docs'].join('');
+  }
+  return ['https://', 'japanhazardmap', '.github.io/docs'].join('');
+}
+
+export function resolveDlPageBasePath() {
+  return isKentakureMirrorHost() ? `${MIRROR_SITE_PREFIX}/dl/` : '/dl/';
+}
+
+export function bindTopbarDlPresetSelect(topbar) {
+  const select = topbar?.querySelector('#topbar-dl-preset-select');
+  if (!select || select.dataset.bound === '1') return;
+  select.dataset.bound = '1';
+
+  select.addEventListener('change', () => {
+    const radius = Number(select.value);
+    if (!Number.isFinite(radius) || radius <= 0) return;
+    select.value = '';
+    const dlBase = resolveDlPageBasePath();
+    window.location.assign(`${dlBase}?R=${encodeURIComponent(radius)}`);
+  });
+}
+
 export function rewriteMirrorNavLinks(rootEl = document) {
   if (!isKentakureMirrorHost() || !rootEl) return;
-  for (const anchor of rootEl.querySelectorAll('a[href^="/"]')) {
+  for (const anchor of rootEl.querySelectorAll('a[href]')) {
     const rawHref = anchor.getAttribute('href');
-    if (!rawHref || rawHref.startsWith(MIRROR_SITE_PREFIX)) continue;
+    if (!rawHref) continue;
+
+    // ミラーサイト配下の /dl/ などから相対パスで ../docs/ や ../catalog/ を参照している場合を補正
+    if (rawHref.startsWith('../docs/')) {
+      anchor.setAttribute('href', `${resolveDocsBaseUrl()}/${rawHref.slice('../docs/'.length)}`);
+      continue;
+    }
+    if (rawHref === '../catalog/sources.html') {
+      anchor.setAttribute('href', resolveCatalogSourcesPageUrl());
+      continue;
+    }
+
+    if (!rawHref.startsWith('/') || rawHref.startsWith(MIRROR_SITE_PREFIX)) continue;
     const isViewerRoute =
       rawHref === '/' ||
       VIEWER_ROOT_PATHS.some((prefix) => prefix !== '/' && rawHref.startsWith(prefix));
@@ -96,15 +139,24 @@ export function injectDrawerHeaderButtons(drawer, btnDrawerClose) {
 
 function sortTopbarRightItems(rightBox) {
   const aboutBtn = rightBox.querySelector('#btn-about-site');
+  const guideLink = rightBox.querySelector('[data-ws-link="docs-guide"]');
+  const samplesLink = rightBox.querySelector('[data-ws-link="docs-samples"]');
   const sourcesLink = rightBox.querySelector('[data-ws-link="catalog-sources"]');
   const msabDlBtn = rightBox.querySelector('#btn-msab-bulk-dl');
   const orgLink = rightBox.querySelector('[data-ws-link="github-org"]');
   const closeBtn = rightBox.querySelector('#btn-topbar-close');
   const navLinks = Array.from(rightBox.querySelectorAll('a.topbar-nav-link'));
 
-  const ordered = [aboutBtn, sourcesLink, msabDlBtn, orgLink, ...navLinks, closeBtn].filter(
-    Boolean,
-  );
+  const ordered = [
+    aboutBtn,
+    guideLink,
+    samplesLink,
+    sourcesLink,
+    msabDlBtn,
+    orgLink,
+    ...navLinks,
+    closeBtn,
+  ].filter(Boolean);
   for (const el of ordered) {
     rightBox.appendChild(el);
   }
@@ -112,10 +164,37 @@ function sortTopbarRightItems(rightBox) {
 
 export async function renderTopbarWorkspaceLinks(topbar) {
   rewriteMirrorNavLinks(document);
+  bindTopbarDlPresetSelect(topbar);
   initAboutSiteModal(topbar);
 
   const rightBox = topbar?.querySelector('.topbar-right');
   if (!rightBox) return;
+
+  const docsBase = resolveDocsBaseUrl();
+
+  if (!rightBox.querySelector('[data-ws-link="docs-guide"]')) {
+    const guideLink = document.createElement('a');
+    guideLink.href = `${docsBase}/guide/`;
+    guideLink.target = '_blank';
+    guideLink.rel = 'noopener noreferrer';
+    guideLink.dataset.wsLink = 'docs-guide';
+    guideLink.className = 'topbar-github-link';
+    guideLink.textContent = '📖 操作ガイド';
+    guideLink.title = 'PC・スマートフォンでの操作手順ビジュアルガイドを開く';
+    rightBox.appendChild(guideLink);
+  }
+
+  if (!rightBox.querySelector('[data-ws-link="docs-samples"]')) {
+    const samplesLink = document.createElement('a');
+    samplesLink.href = `${docsBase}/samples/`;
+    samplesLink.target = '_blank';
+    samplesLink.rel = 'noopener noreferrer';
+    samplesLink.dataset.wsLink = 'docs-samples';
+    samplesLink.className = 'topbar-github-link';
+    samplesLink.textContent = '🖼️ 出力サンプル';
+    samplesLink.title = 'コンビニ印刷用A3出力サンプルと再ダウンロード用QRコード一覧を開く';
+    rightBox.appendChild(samplesLink);
+  }
 
   if (!rightBox.querySelector('[data-ws-link="catalog-sources"]')) {
     const srcLink = document.createElement('a');

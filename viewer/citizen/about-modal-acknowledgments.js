@@ -1,18 +1,14 @@
 // public/viewer/citizen/about-modal-acknowledgments.js
 
-const DOCS_URL = ['https://', 'japanhazardmap', '.github.io/docs'].join('');
-const SUGIHARA_DIR = `${DOCS_URL}/assets/sugihara-yasuhiro`;
-const NISHIZAWA_DIR = `${DOCS_URL}/assets/nishizawa-kotaro`;
+import { resolveDocsBaseUrl } from './citizen-ui-actions.js';
 
-const LINKS = {
+const EXTERNAL_LINKS = {
   hinoOfficial: [
     'https://',
     'www.town.shiga-hino.lg.jp',
     '/cmsfiles/contents/0000000/785/no.576-13.pdf',
   ].join(''),
-  hinoArchive: `${SUGIHARA_DIR}/2008-07_koho-hino-no576-13.pdf`,
   shigahochi: ['https://', 'shigahochi.co.jp', '/articles/L2004-01-13-1'].join(''),
-  shigahochiArchive: `${SUGIHARA_DIR}/2004-01-13_shigahochi-newspaper.pdf`,
   nishizawaIg: ['https://', 'instagram.com', '/p/CcdBnn0tDxX/?img_index=2'].join(''),
 };
 
@@ -24,6 +20,7 @@ function renderFigure(src, alt, caption) {
     <figcaption>${caption}</figcaption>
   </figure>`;
 }
+
 const SUGIHARA_PHOTOS = [
   [
     '2008-09-07_koyasan-fudoin-airborne.jpg',
@@ -45,13 +42,6 @@ const SUGIHARA_PHOTOS = [
     '杉原先生からの年賀状',
     '2013年1月 杉原康弘先生より頂戴した年賀状',
   ],
-];
-
-const SUGIHARA_REFS = [
-  ['広報ひの 2008年7月号（公式）', LINKS.hinoOfficial],
-  ['広報ひの 保存版PDF', LINKS.hinoArchive],
-  ['滋賀報知新聞 2004年1月13日号', LINKS.shigahochi],
-  ['滋賀報知新聞 保存版PDF', LINKS.shigahochiArchive],
 ];
 
 const NISHIZAWA_PHOTOS = [
@@ -96,9 +86,21 @@ function buildMentorBlock(
 }
 
 export function buildAcknowledgmentsSectionHtml() {
-  const sugiharaLinks = SUGIHARA_REFS.map(
-    ([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`,
-  ).join(' / ');
+  const docsBase = resolveDocsBaseUrl();
+  const sugiharaDir = `${docsBase}/assets/sugihara-yasuhiro`;
+  const nishizawaDir = `${docsBase}/assets/nishizawa-kotaro`;
+
+  const sugiharaRefs = [
+    ['広報ひの 2008年7月号（公式）', EXTERNAL_LINKS.hinoOfficial],
+    ['広報ひの 保存版PDF', `${sugiharaDir}/2008-07_koho-hino-no576-13.pdf`],
+    ['滋賀報知新聞 2004年1月13日号', EXTERNAL_LINKS.shigahochi],
+    ['滋賀報知新聞 保存版PDF', `${sugiharaDir}/2004-01-13_shigahochi-newspaper.pdf`],
+  ];
+
+  const sugiharaLinks = sugiharaRefs
+    .map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t} ↗</a>`)
+    .join(' / ');
+
   const m1 = buildMentorBlock(
     'The Late Mr. Yasuhiro Sugihara',
     '故 杉原康弘 先生',
@@ -106,7 +108,7 @@ export function buildAcknowledgmentsSectionHtml() {
     '元陸上自衛隊 第1空挺団隊員',
     'Encouraged our FY2016 shelter research.',
     '卒業研究の折に温かいご指導と励ましを賜りました。',
-    SUGIHARA_DIR,
+    sugiharaDir,
     SUGIHARA_PHOTOS,
     sugiharaLinks,
   );
@@ -117,9 +119,9 @@ export function buildAcknowledgmentsSectionHtml() {
     '元クリニック院長・就労支援センター代表',
     'Supported post-graduation work and research.',
     '卒業後の就労と防災研究を継続して支えてくださいました。',
-    NISHIZAWA_DIR,
+    nishizawaDir,
     NISHIZAWA_PHOTOS,
-    `<a href="${LINKS.nishizawaIg}" target="_blank" rel="noopener">関連記録 (Instagram) ↗</a>`,
+    `<a href="${EXTERNAL_LINKS.nishizawaIg}" target="_blank" rel="noopener noreferrer">関連記録 (Instagram) ↗</a>`,
   );
   return `<h3>Acknowledgments / 謝辞</h3><ul>${m1}${m2}</ul><div class="jhm-about-footer"><strong>Privacy / プライバシー保護:</strong> GPS is processed locally only. / 位置情報はブラウザ内のみで処理され外部送信されません。<br />&copy; Kenta Tanaka (Kentakure) / Japan Hazard Map Initiative</div>`;
 }

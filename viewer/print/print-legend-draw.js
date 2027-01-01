@@ -4,7 +4,7 @@ import { drawRoundPushpinU1F4CD } from './print-center-pin.js';
 import { collectLegendEntries } from './print-legend-entries.js';
 
 const LEGEND_DISCLAIMER_TEXT =
-  '※公開時点の情報です。最新の指定状況は各自治体の公式ハザードマップもご確認ください。';
+  '※公開時点の情報です。地震の揺れ・液状化等は対象外です。未整備地域があるため白抜き＝安全とは限りません。各自治体の公式ハザードマップもご確認ください。';
 
 function wrapCanvasTextLines(ctx, text, maxWidth) {
   const chars = Array.from(text);
@@ -37,6 +37,7 @@ export function drawActiveLayersLegend(
     visibleCodeListRanks = null,
     spriteBundle = null,
     drawCenterPin = true,
+    isDemoLocation = false,
   } = {},
 ) {
   if (!drawCenterPin && (!activeLayers || activeLayers.size === 0)) return null;
@@ -49,7 +50,9 @@ export function drawActiveLayersLegend(
   const gap = Math.round(fontSize * 0.45);
 
   ctx.font = `bold ${fontSize}px sans-serif`;
-  const headerText = '【凡例・データ出典】';
+  const headerText = isDemoLocation
+    ? '【凡例・データ出典（※デモ地点表示中）】'
+    : '【凡例・データ出典】';
   const headerW = ctx.measureText(headerText).width;
 
   ctx.font = `${fontSize}px sans-serif`;
@@ -62,6 +65,7 @@ export function drawActiveLayersLegend(
     gap,
     headerW,
     drawCenterPin,
+    isDemoLocation,
   );
 
   if (entries.length === 0) return null;
@@ -72,7 +76,7 @@ export function drawActiveLayersLegend(
 
   const scaleReserveH = Math.round(fontSize * 6.5);
   const maxAllowedH = Math.max(lineHeight * 4, outH - safeMargin * 2 - scaleReserveH);
-  const reservedDisclaimerH = disclaimerTopGap + disclaimerLineHeight * 2;
+  const reservedDisclaimerH = disclaimerTopGap + disclaimerLineHeight * 3;
   const maxRowsPerCol = Math.max(
     1,
     Math.floor((maxAllowedH - pad * 2 - reservedDisclaimerH) / lineHeight) - 1,
@@ -94,7 +98,7 @@ export function drawActiveLayersLegend(
   const disclaimerLines = wrapCanvasTextLines(
     ctx,
     LEGEND_DISCLAIMER_TEXT,
-    Math.max(150, innerContentW),
+    Math.max(180, innerContentW),
   );
   const actualDisclaimerH = disclaimerTopGap + disclaimerLines.length * disclaimerLineHeight;
 
@@ -103,13 +107,13 @@ export function drawActiveLayersLegend(
   const boxX = safeMargin;
   const boxY = Math.max(safeMargin + scaleReserveH, outH - boxH - safeMargin);
 
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
   ctx.fillRect(boxX, boxY, boxW, boxH);
-  ctx.strokeStyle = '#64748b';
+  ctx.strokeStyle = isDemoLocation ? '#d97706' : '#64748b';
   ctx.lineWidth = Math.max(1, Math.round(refDim * 0.0007));
   ctx.strokeRect(boxX, boxY, boxW, boxH);
 
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = isDemoLocation ? '#b45309' : '#0f172a';
   ctx.font = `bold ${fontSize}px sans-serif`;
   ctx.fillText(headerText, boxX + pad, boxY + pad + fontSize);
 
@@ -157,7 +161,7 @@ export function drawActiveLayersLegend(
       ctx.strokeRect(itemX, iconY, swatchSize, swatchSize);
     }
 
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = entry.kind === 'centerPin' && isDemoLocation ? '#b45309' : '#1e293b';
     ctx.fillText(entry.label, itemX + swatchSize + gap, rowY + fontSize, colW - swatchSize - gap);
   });
 

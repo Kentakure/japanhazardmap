@@ -15,6 +15,7 @@ export function collectLegendEntries(
   gap,
   initialMaxW,
   drawCenterPin = true,
+  isDemoLocation = false,
 ) {
   let maxTextW = initialMaxW;
   const uniqueEntriesMap = new Map();
@@ -63,7 +64,9 @@ export function collectLegendEntries(
   const entries = [];
 
   if (drawCenterPin) {
-    const pinLabel = '中心地点（指定座標）';
+    const pinLabel = isDemoLocation
+      ? '中心地点（デモ地点・柏原市安堂駅周辺）'
+      : '中心地点（指定座標）';
     const textW = swatchSize + gap + ctx.measureText(pinLabel).width;
     if (textW > maxTextW) maxTextW = textW;
     entries.push({ kind: 'centerPin', label: pinLabel });

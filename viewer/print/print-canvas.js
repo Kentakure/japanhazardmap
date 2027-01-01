@@ -28,6 +28,7 @@ export async function renderPrintFrameToCanvas({
   multiplier,
   drawLegend,
   drawCenterPin = true,
+  isDemoLocation = false,
   activeLayers,
   qrImage = null,
   visibleSpriteIds = null,
@@ -78,6 +79,7 @@ export async function renderPrintFrameToCanvas({
           visibleCodeListRanks,
           spriteBundle,
           drawCenterPin,
+          isDemoLocation,
         })
       : null;
 

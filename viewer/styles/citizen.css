@@ -136,3 +136,26 @@ a.btn-print-output {
 a.btn-print-output:hover {
   background: #ea580c;
 }
+
+select.topbar-dl-select {
+  background: #10b981;
+  color: #ffffff;
+  border: 1px solid #059669;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+}
+
+select.topbar-dl-select:hover {
+  background: #059669;
+}
+
+select.topbar-dl-select option {
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: normal;
+}

@@ -65,7 +65,8 @@
     width: 100%;
   }
 
-  a.topbar-action-btn {
+  a.topbar-action-btn,
+  select.topbar-dl-select {
     width: 100%;
     padding: 6px 8px;
   }

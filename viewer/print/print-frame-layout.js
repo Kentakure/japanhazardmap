@@ -31,9 +31,23 @@ export function createPrintFrameController({
   floatingExportBtn,
 }) {
   let currentPaperKey = 'A3_L';
+  const topbarEl = document.getElementById('topbar');
+  const drawerOpenBtn = document.getElementById('btn-drawer-open');
 
   function syncControlsLayout() {
     const isDrawerCollapsed = drawerEl?.classList.contains('collapsed');
+    const isTopbarCollapsed = Boolean(topbarEl?.classList.contains('collapsed'));
+    const topbarH = !topbarEl || isTopbarCollapsed ? 0 : topbarEl.offsetHeight;
+    const topOffset = topbarH + 10;
+
+    if (drawerEl) {
+      drawerEl.style.top = `${topOffset}px`;
+      drawerEl.style.height = `calc(100% - ${topbarH + 20}px - env(safe-area-inset-bottom))`;
+      drawerEl.style.maxHeight = `calc(100% - ${topbarH + 20}px - env(safe-area-inset-bottom))`;
+    }
+    if (drawerOpenBtn) {
+      drawerOpenBtn.style.top = `${topOffset}px`;
+    }
 
     // フローティングダウンロードボタンは赤枠の外・画面の左下隅へ配置
     floatingExportBtn.style.left = '10px';
@@ -46,12 +60,10 @@ export function createPrintFrameController({
       bottomLeftCtrl.style.bottom = isDrawerCollapsed ? '54px' : '10px';
     }
 
-    // 右上の地図選択・拡大縮小ボタンは赤枠の外・画面右上の隅（「▼ メニュー表示」の下）へ固定配置
+    // 右上の地図選択・拡大縮小ボタンは赤枠の外・画面右上の隅（「▼ メニュー表示」または上部バーの下）へ固定配置
     const topRightCtrl = mainEl.querySelector('.maplibregl-ctrl-top-right');
     if (topRightCtrl) {
-      const topbarOpenBtn = document.getElementById('btn-topbar-open');
-      const isTopbarCollapsed = topbarOpenBtn && !topbarOpenBtn.classList.contains('hidden');
-      topRightCtrl.style.top = isTopbarCollapsed ? '44px' : '10px';
+      topRightCtrl.style.top = isTopbarCollapsed ? '44px' : `${topOffset}px`;
       topRightCtrl.style.right = '10px';
     }
   }
@@ -118,14 +130,19 @@ export function createPrintFrameController({
       updateFrameGeometry();
     });
     resizeObserver.observe(mainEl);
+
+    if (topbarEl) {
+      const topbarResizeObserver = new ResizeObserver(() => {
+        syncControlsLayout();
+      });
+      topbarResizeObserver.observe(topbarEl);
+    }
   }
   window.addEventListener('resize', updateFrameGeometry);
 
-  const topbarEl = document.getElementById('topbar');
   if (topbarEl) {
     const topbarObserver = new MutationObserver(() => {
       syncControlsLayout();
-      setTimeout(updateFrameGeometry, 300);
     });
     topbarObserver.observe(topbarEl, { attributes: true, attributeFilter: ['class'] });
   }

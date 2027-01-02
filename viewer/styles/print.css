@@ -3,6 +3,22 @@
 @import './print-controls.css';
 @import './print-share-modal.css';
 
+body {
+  position: relative;
+}
+
+#topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
+#main {
+  height: 100vh;
+  height: 100dvh;
+}
+
 #print-overlay {
   position: absolute;
   inset: 0;

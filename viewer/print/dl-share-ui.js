@@ -71,7 +71,8 @@ export function mountShareAndManualControls(cardEl, linksEl, { onManualSubmit = 
     if (typeof onManualSubmit === 'function') {
       await onManualSubmit(vals, meta);
     } else {
-      window.location.assign(`${window.location.pathname}?${meta.query}`);
+      window.location.hash = meta.query;
+      window.location.reload();
     }
   });
 

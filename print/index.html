@@ -136,10 +136,10 @@
             <div class="print-section-title">用紙サイズ・向き（6種類）</div>
             <div class="paper-grid">
               <label class="paper-option"
-                ><input type="radio" name="paper" value="A3_P" checked />A3 縦長</label
+                ><input type="radio" name="paper" value="A3_P" />A3 縦長</label
               >
               <label class="paper-option"
-                ><input type="radio" name="paper" value="A3_L" />A3 横長</label
+                ><input type="radio" name="paper" value="A3_L" checked />A3 横長</label
               >
               <label class="paper-option"
                 ><input type="radio" name="paper" value="A4_P" />A4 縦長</label
@@ -235,7 +235,10 @@
         <div class="drawer-sticky-footer">
           <button id="btn-export" type="button">📥 枠内の地図をダウンロード</button>
           <div style="margin-top: 6px; font-size: 10.5px; color: #475569; line-height: 1.4">
-            🔒 位置情報はブラウザ内のみで処理され、記録・外部送信は一切行いません（詳細は
+            🔒
+            取得した現在地（GPS座標）はご利用端末のブラウザ内でのみ処理され、当サイト独自サーバーへの送信・保存は行いません（アクセス解析のため
+            Google Tag Manager を使用しています）。共有URL・QRコードは #
+            形式を採用し、URL経由での座標送信も防いでいます。（詳細は
             <a
               href="https://github.com/Kentakure/japanhazardmap.github.io"
               target="_blank"

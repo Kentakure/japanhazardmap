@@ -61,6 +61,8 @@ const NISHIZAWA_PHOTOS = [
     '2022年1月24日 ご尊父・西澤弘二様宛てに添えた感謝のメッセージ',
   ],
 ];
+const ORCID_URL = ['https://', 'orcid.org', '/0009-0002-9565-6127'].join('');
+const X_URL = ['https://', 'x.com', '/JapanHazardMap'].join('');
 
 function buildMentorBlock(
   titleEn,
@@ -123,5 +125,5 @@ export function buildAcknowledgmentsSectionHtml() {
     NISHIZAWA_PHOTOS,
     `<a href="${EXTERNAL_LINKS.nishizawaIg}" target="_blank" rel="noopener noreferrer">関連記録 (Instagram) ↗</a>`,
   );
-  return `<h3>Acknowledgments / 謝辞</h3><ul>${m1}${m2}</ul><div class="jhm-about-footer"><strong>Privacy / プライバシー保護:</strong> GPS is processed locally only. / 位置情報はブラウザ内のみで処理され外部送信されません。<br />&copy; Kenta Tanaka (Kentakure) / Japan Hazard Map Initiative</div>`;
+  return `<h3>Acknowledgments / 謝辞</h3><ul>${m1}${m2}</ul><div class="jhm-about-footer"><strong>Privacy / プライバシー保護:</strong> GPS coordinates are processed locally in your browser and never sent to our own servers (Google Tag Manager is used for analytics). / 取得した現在地（GPS座標）はブラウザ内でのみ処理され、当サイト独自サーバーへ送信・保存されません（アクセス解析に Google Tag Manager を使用）。<br />&copy; <a href="${ORCID_URL}" target="_blank" rel="noopener noreferrer">Kenta Tanaka (Kentakure)</a> / <a href="${X_URL}" target="_blank" rel="noopener noreferrer">Japan Hazard Map Initiative</a></div>`;
 }

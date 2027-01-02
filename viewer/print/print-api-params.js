@@ -71,8 +71,8 @@ export function buildReDownloadMeta({
     datasets: dsList,
     pin: pin !== false,
     query,
-    shortUrl: `${basePath}?${query}`,
-    fullUrl: `${fullBase}?${query}`,
+    shortUrl: `${basePath}#${query}`,
+    fullUrl: `${fullBase}#${query}`,
   };
 }
 
@@ -106,9 +106,21 @@ export function computePaperViewportMetrics(lat, lng, radiusMeters, paperSpec) {
   };
 }
 
-export function parseHazardMapApiParams(searchParams) {
-  const rawLat = searchParams.get('lat');
-  const rawLng = searchParams.get('lng');
+export function parseHazardMapApiParams(searchParams, hashString = null) {
+  const merged = new URLSearchParams();
+  if (searchParams) {
+    for (const [k, v] of searchParams.entries()) merged.set(k, v);
+  }
+  const rawHash =
+    hashString !== null ? hashString : typeof window !== 'undefined' ? window.location.hash : '';
+  if (rawHash) {
+    const cleanHash = String(rawHash).replace(/^#/, '');
+    const hashParams = new URLSearchParams(cleanHash);
+    for (const [k, v] of hashParams.entries()) merged.set(k, v);
+  }
+
+  const rawLat = merged.get('lat');
+  const rawLng = merged.get('lng');
   if (rawLat === null || rawLng === null || rawLat === '' || rawLng === '') {
     return null;
   }
@@ -126,7 +138,7 @@ export function parseHazardMapApiParams(searchParams) {
     throw new Error('緯度(lat)・経度(lng)の指定が不正です。');
   }
 
-  const rawS = searchParams.get('S') || searchParams.get('s') || 'A3L';
+  const rawS = merged.get('S') || merged.get('s') || 'A3L';
   const paperSpec = resolveApiPaperSpec(rawS);
   if (!paperSpec) {
     throw new Error(
@@ -134,17 +146,17 @@ export function parseHazardMapApiParams(searchParams) {
     );
   }
 
-  const rawR = searchParams.get('R') ?? searchParams.get('r') ?? '500';
+  const rawR = merged.get('R') ?? merged.get('r') ?? '500';
   const radiusMeters = normalizeRadiusMeters(rawR, 500);
 
-  const formatRaw = searchParams.get('fmt') || searchParams.get('format') || 'pdf';
+  const formatRaw = merged.get('fmt') || merged.get('format') || 'pdf';
   const format = normalizeOutputFormat(formatRaw);
-  const autoStart = searchParams.get('auto') !== '0';
-  const multiplier = Math.min(3, Math.max(0.5, Number(searchParams.get('scale')) || 1.5));
-  const drawLegend = searchParams.get('legend') !== '0';
-  const drawCenterPin = searchParams.get('pin') !== '0';
-  const basemapId = BASEMAPS[searchParams.get('basemap')] ? searchParams.get('basemap') : 'pale';
-  const layerFilterParam = searchParams.get('datasets');
+  const autoStart = merged.get('auto') !== '0';
+  const multiplier = Math.min(3, Math.max(0.5, Number(merged.get('scale')) || 1.5));
+  const drawLegend = merged.get('legend') !== '0';
+  const drawCenterPin = merged.get('pin') !== '0';
+  const basemapId = BASEMAPS[merged.get('basemap')] ? merged.get('basemap') : 'pale';
+  const layerFilterParam = merged.get('datasets');
   const dsList = normalizeDatasetList(layerFilterParam);
   const allowedDatasets = dsList.length > 0 ? new Set(dsList) : null;
 

@@ -165,25 +165,25 @@ export async function loadLayersIntoOffscreenMap({
 }
 
 /**
- * 地図タイル・ベクタータイルの描画完了を待機する
+ * 地図タイル・ベクタータイルの描画完了を待機する（完了時 true、タイムアウト時 false）
  */
 export async function waitForMapIdleWithTimeout(map, timeoutMs = 25000) {
-  if (map.loaded() && map.areTilesLoaded() && !map.isMoving()) return;
-  await new Promise((resolve) => {
+  if (map.loaded() && map.areTilesLoaded() && !map.isMoving()) return true;
+  return new Promise((resolve) => {
     let settled = false;
-    const finish = () => {
+    const finish = (completed) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       clearInterval(poller);
-      resolve();
+      resolve(completed);
     };
-    const timer = setTimeout(finish, timeoutMs);
+    const timer = setTimeout(() => finish(false), timeoutMs);
     const poller = setInterval(() => {
       if (map.loaded() && map.areTilesLoaded() && !map.isMoving()) {
-        finish();
+        finish(true);
       }
     }, 300);
-    map.once('idle', finish);
+    map.once('idle', () => finish(true));
   });
 }

@@ -29,6 +29,23 @@ export function extractLayerSourceAndDate(layer) {
     .replace(/\.pmtiles$/i, '')
     .replace(/_(f|a|g|agg)$/, '');
   const rawDsId = String(layer?.datasetId || '');
+  const rawPid = String(layer?.pipelineId || '');
+
+  // 0. J-SHIS / 産総研 活断層データ (AF01 / AF02)
+  const mJshisFault = stem.match(/^(AF01|AF02)[-_](\d{2}|\d{4}|\d{8})(?:[-_]|$)/i);
+  if (
+    mJshisFault ||
+    /^(?:AF01|AF02)$/i.test(rawDsId) ||
+    /^jshis$/i.test(rawPid) ||
+    /active_fault/i.test(stem)
+  ) {
+    const period = mJshisFault ? formatKsjPeriodLabel(mJshisFault[2]) : '';
+    return {
+      agency: 'J-SHIS・産総研',
+      period,
+      shortTag: period ? `J-SHIS・産総研 ${period}` : 'J-SHIS・産総研',
+    };
+  }
 
   // 1. A31a
   const mA31 = stem.match(/^A31a[-_]\d{2}[-_](\d{2}|\d{8})(?:[-_]|$)/);

@@ -11,6 +11,7 @@ import {
 import { resolveDataDrivenFillPaint } from './ksj-codelist-styles.js';
 import { resolvePictogramSpriteSpec } from './pictogram-sprite-expressions.js';
 import { addPmtilesPointAndLabelLayers } from './pmtiles-point-label-layers.js';
+import { resolveJshisFaultPaint } from './jshis-fault-styles.js';
 
 export { PMTILES_LAYER_SUFFIXES, isMsabLayer, buildGeometryFilter };
 
@@ -20,8 +21,14 @@ export function addPmtilesMapLayers({ map, sourceId, sourceLayer, layer, muniFil
   const isEvacAgg = category === 'evacuation_agg';
   const stylePreset = resolveHazardStyle(layer);
   const filterFor = (geom) => buildGeometryFilter(geom, muniFilterCode, isMsab);
-  const { fillColor, fillOpacity, polyLineColor } = resolveDataDrivenFillPaint(layer, stylePreset);
   const spriteSpec = !isMsab ? resolvePictogramSpriteSpec(layer) : null;
+
+  const faultPaint = !isMsab ? resolveJshisFaultPaint(layer) : null;
+  const { fillColor, fillOpacity, polyLineColor } =
+    faultPaint ?? resolveDataDrivenFillPaint(layer, stylePreset);
+
+  const linePaintColor = faultPaint?.lineColor ?? stylePreset.lineColor;
+  const linePaintWidth = faultPaint?.lineWidth ?? stylePreset.lineWidth;
 
   // _agg系は浸水深の視認性を妨げないよう非常に薄い透過率に抑える
   const effectiveFillOpacity = isEvacAgg ? Math.min(0.06, fillOpacity) : fillOpacity;
@@ -109,7 +116,7 @@ export function addPmtilesMapLayers({ map, sourceId, sourceLayer, layer, muniFil
       category,
     );
   } else {
-    // 各種被害想定区域に同系色の外枠・等深線をくっきり描画
+    // 各種被害想定区域および震源断層面ポリゴンの外枠を描画
     addLayerWithPriority(
       map,
       {
@@ -122,6 +129,7 @@ export function addPmtilesMapLayers({ map, sourceId, sourceLayer, layer, muniFil
           'line-color': polyLineColor || stylePreset.lineColor || '#0369a1',
           'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.1, 13, 1.55, 16, 2.1],
           'line-opacity': 0.9,
+          ...(faultPaint?.lineDasharray ? { 'line-dasharray': faultPaint.lineDasharray } : {}),
         },
       },
       category,
@@ -136,7 +144,11 @@ export function addPmtilesMapLayers({ map, sourceId, sourceLayer, layer, muniFil
       'source-layer': sourceLayer,
       type: 'line',
       filter: filterFor('LineString'),
-      paint: { 'line-color': stylePreset.lineColor, 'line-width': stylePreset.lineWidth },
+      paint: {
+        'line-color': linePaintColor,
+        'line-width': linePaintWidth,
+        ...(faultPaint?.lineDasharray ? { 'line-dasharray': faultPaint.lineDasharray } : {}),
+      },
     },
     category,
   );

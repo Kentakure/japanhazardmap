@@ -5,6 +5,7 @@ import { loadQrCodeLib } from '../vendor/qrcode.mjs';
 import { triggerDownload, buildSinglePagePdfFromJpeg } from './print-pdf.js';
 import { buildReDownloadMeta } from './print-api-params.js';
 import { extractShareDatasetsFromLayers } from './hazard-dataset-filter.js';
+import { waitForMapIdleWithTimeout } from './print-api-renderer.js';
 import {
   renderPrintFrameToCanvas,
   preloadPrintQrImage,
@@ -50,6 +51,11 @@ export function createFrameExportHandler({
     isExporting = true;
 
     let finalMessage = '';
+    const mapErrors = [];
+    const onMapError = (e) => {
+      if (e?.error) mapErrors.push(e.error);
+    };
+    map.on('error', onMapError);
 
     try {
       await progressCtrl.start('QRコード・ピクトグラム素材を読み込んでいます...');
@@ -73,25 +79,19 @@ export function createFrameExportHandler({
 
       await progressCtrl.update(25, '地図タイルと全ハザードレイヤーの描画完了を待機しています...');
 
-      if (!map.loaded() || map.isMoving()) {
-        await new Promise((resolve) => {
-          const timer = setTimeout(resolve, 4000);
-          map.once('idle', () => {
-            clearTimeout(timer);
-            resolve();
-          });
-        });
-      }
+      const idleCompleted = await waitForMapIdleWithTimeout(map, 12000);
+      const tileLoadWarning = !idleCompleted || mapErrors.length > 0;
+      const effectiveLegend = shouldDrawLegend || tileLoadWarning;
 
       await progressCtrl.update(45, '赤枠内の地物・凡例項目を解析しています...');
 
-      const visibleSpriteIds = shouldDrawLegend
+      const visibleSpriteIds = effectiveLegend
         ? collectVisiblePictogramIdsInFrame(map, frameEl, layerController.activeLayers)
         : null;
-      const visibleLayerIds = shouldDrawLegend
+      const visibleLayerIds = effectiveLegend
         ? collectVisibleLayerIdsInFrame(map, frameEl, layerController.activeLayers)
         : null;
-      const visibleCodeListRanks = shouldDrawLegend
+      const visibleCodeListRanks = effectiveLegend
         ? collectVisibleCodeListRanksInFrame(map, frameEl, layerController.activeLayers)
         : null;
 
@@ -128,8 +128,9 @@ export function createFrameExportHandler({
         mapCanvas,
         frameEl,
         multiplier,
-        drawLegend: shouldDrawLegend,
+        drawLegend: effectiveLegend,
         drawCenterPin: shouldDrawCenterPin,
+        tileLoadWarning,
         activeLayers: layerController.activeLayers,
         qrImage,
         visibleSpriteIds,
@@ -168,7 +169,9 @@ export function createFrameExportHandler({
       }
 
       await progressCtrl.update(100, '完成しました！ダウンロードを開始します...');
-      finalMessage = `出力完了: ${spec.label} (${outW}×${outH}px / ${format.toUpperCase()} / レイヤー${layerController.activeLayers.size}件)`;
+      finalMessage = tileLoadWarning
+        ? `⚠️ 一部データの読込に失敗・タイムアウトしました（欠落の可能性があります）: ${spec.label}`
+        : `出力完了: ${spec.label} (${outW}×${outH}px / ${format.toUpperCase()} / レイヤー${layerController.activeLayers.size}件)`;
 
       progressCtrl.finish(finalMessage);
 
@@ -194,6 +197,7 @@ export function createFrameExportHandler({
       finalMessage = `出力エラー: ${err.message}`;
       progressCtrl.finish(finalMessage);
     } finally {
+      map.off('error', onMapError);
       isExporting = false;
     }
   };

@@ -35,8 +35,8 @@ export function syncHistoryToReDownloadState({ lat, lng, S, R, fmt, datasets = n
       utmMedium: null,
       utmCampaign: null,
     });
-    const nextUrl = `${window.location.pathname}?${stateMeta.query}`;
-    if (window.location.search !== `?${stateMeta.query}`) {
+    const nextUrl = `${window.location.pathname}#${stateMeta.query}`;
+    if (window.location.hash !== `#${stateMeta.query}`) {
       window.history.pushState(null, '', nextUrl);
     }
   } catch {

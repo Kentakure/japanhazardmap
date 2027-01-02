@@ -27,7 +27,9 @@ async function init() {
   const presetBtns = Array.from(document.querySelectorAll('#dl-radius-presets .dl-preset-btn'));
 
   const urlParams = new URLSearchParams(window.location.search);
-  const rawQueryR = urlParams.get('R') ?? urlParams.get('r');
+  const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const rawQueryR =
+    hashParams.get('R') ?? hashParams.get('r') ?? urlParams.get('R') ?? urlParams.get('r');
   let selectedRadius = rawQueryR ? normalizeRadiusMeters(rawQueryR, 500) : 500;
 
   const syncPresetUi = (radiusMeters, paperLabel = 'A3L（A3横長）') => {
@@ -124,7 +126,7 @@ async function init() {
 
   let apiParams = null;
   try {
-    apiParams = parseHazardMapApiParams(urlParams);
+    apiParams = parseHazardMapApiParams(urlParams, window.location.hash);
   } catch (err) {
     progressWrap.classList.add('active');
     statusEl.textContent = `パラメータエラー: ${err.message}`;
@@ -137,19 +139,30 @@ async function init() {
       `${apiParams.paperSpec.key.replace('_', '')}（${String(apiParams.paperSpec.label || '').split(' (')[0]}）`,
     );
 
+    const dsArray = apiParams.allowedDatasets ? Array.from(apiParams.allowedDatasets) : null;
+
     for (const btn of presetBtns) {
       btn.addEventListener('click', () => {
         const nextR = Number(btn.dataset.radius);
         if (!Number.isFinite(nextR)) return;
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set('R', String(nextR));
-        nextUrl.searchParams.delete('r');
-        nextUrl.searchParams.set('auto', '1');
-        window.location.assign(nextUrl.toString());
+        const nextMeta = buildReDownloadMeta({
+          lat: apiParams.lat,
+          lng: apiParams.lng,
+          S: apiParams.paperSpec.key,
+          R: nextR,
+          fmt: apiParams.format,
+          datasets: dsArray,
+          pin: apiParams.drawCenterPin,
+          auto: true,
+          utmSource: null,
+          utmMedium: null,
+          utmCampaign: null,
+        });
+        window.location.hash = nextMeta.query;
+        window.location.reload();
       });
     }
 
-    const dsArray = apiParams.allowedDatasets ? Array.from(apiParams.allowedDatasets) : null;
     syncTopViewMapButton({
       lat: apiParams.lat,
       lng: apiParams.lng,

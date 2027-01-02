@@ -95,10 +95,16 @@ export async function generateHazardMapDocument({
       basemapId,
     });
 
+    let tileLoadWarning = false;
+    const mapErrors = [];
+    map.on('error', (e) => {
+      if (e?.error) mapErrors.push(e.error);
+    });
+
     const [, catalogData, allDatasets, qrImage, spriteBundle] = await Promise.all([
       loadQrCodeLib().catch(() => null),
-      loadCatalog().catch(() => ({ dictionary: {}, municipalities: {} })),
-      loadAllDatasets().catch(() => []),
+      loadCatalog(),
+      loadAllDatasets(),
       preloadPrintQrImage(),
       drawLegend ? preloadPrintSpriteBundle() : Promise.resolve(null),
       new Promise((resolve) => map.once('load', resolve)),
@@ -116,17 +122,21 @@ export async function generateHazardMapDocument({
     });
 
     onProgress(72, '地図タイルとハザード情報の描画完了を待機しています...');
-    await waitForMapIdleWithTimeout(map, 25000);
+    const idleCompleted = await waitForMapIdleWithTimeout(map, 25000);
+    if (!idleCompleted || mapErrors.length > 0) {
+      tileLoadWarning = true;
+    }
 
     onProgress(84, '用紙サイズに合わせて高精細マップを合成しています...');
 
-    const visibleSpriteIds = drawLegend
+    const effectiveLegend = drawLegend || tileLoadWarning;
+    const visibleSpriteIds = effectiveLegend
       ? collectVisiblePictogramIdsInFrame(map, hostEl, activeLayers)
       : null;
-    const visibleLayerIds = drawLegend
+    const visibleLayerIds = effectiveLegend
       ? collectVisibleLayerIdsInFrame(map, hostEl, activeLayers)
       : null;
-    const visibleCodeListRanks = drawLegend
+    const visibleCodeListRanks = effectiveLegend
       ? collectVisibleCodeListRanksInFrame(map, hostEl, activeLayers)
       : null;
 
@@ -145,9 +155,10 @@ export async function generateHazardMapDocument({
       mapCanvas,
       frameEl: hostEl,
       multiplier: 1,
-      drawLegend,
+      drawLegend: effectiveLegend,
       drawCenterPin,
       isDemoLocation,
+      tileLoadWarning,
       activeLayers,
       qrImage,
       visibleSpriteIds,
@@ -175,7 +186,12 @@ export async function generateHazardMapDocument({
       triggerDownload(blob, fileName);
     }
 
-    onProgress(100, 'ダウンロードを開始しました。');
+    onProgress(
+      100,
+      tileLoadWarning
+        ? '⚠️ 一部データの読込に失敗またはタイムアウトした状態で出力しました（地図左下の警告をご確認ください）。'
+        : 'ダウンロードを開始しました。',
+    );
 
     return {
       blob,
@@ -187,6 +203,7 @@ export async function generateHazardMapDocument({
       format: normalizedFmt,
       reDownloadMeta,
       activeLayerCount: activeLayers.size,
+      tileLoadWarning,
     };
   } finally {
     if (map) map.remove();

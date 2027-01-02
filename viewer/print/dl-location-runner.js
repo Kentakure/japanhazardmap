@@ -77,6 +77,22 @@ export function createCurrentLocationRunner({
     }
   };
 
+  const promptDemoLocationExport = (reasonText) => {
+    cachedCoords = { lat: DEMO_LOCATION.lat, lng: DEMO_LOCATION.lng, isDemo: true };
+    titleEl.textContent = '位置情報を取得できませんでした';
+    descEl.textContent = reasonText;
+    updateProgress(
+      0,
+      '誤認防止のため自動保存を停止しています。下のボタンからサンプル生成が可能です。',
+    );
+    btnEl.disabled = false;
+    btnEl.textContent = '🧪 デモ地点（柏原市・安堂駅周辺）のサンプルPDFを作成する';
+    btnEl.onclick = () => {
+      btnEl.onclick = null;
+      executeLocationExport(DEMO_LOCATION.lat, DEMO_LOCATION.lng, true);
+    };
+  };
+
   return function runCurrentLocationExport({ reuseCachedCoords = false } = {}) {
     if (reuseCachedCoords && cachedCoords) {
       executeLocationExport(cachedCoords.lat, cachedCoords.lng, cachedCoords.isDemo);
@@ -84,12 +100,9 @@ export function createCurrentLocationRunner({
     }
 
     if (!navigator.geolocation) {
-      cachedCoords = { lat: DEMO_LOCATION.lat, lng: DEMO_LOCATION.lng, isDemo: true };
-      updateProgress(
-        5,
-        `位置情報に非対応のため、${DEMO_LOCATION.name} のハザードマップを生成します...`,
+      promptDemoLocationExport(
+        'お使いのブラウザは位置情報取得に対応していません。現在地との誤認を防ぐため自動保存は行いませんが、下のボタンからデモ地点（大阪府柏原市・安堂駅周辺）のサンプルPDFを作成できます。',
       );
-      executeLocationExport(DEMO_LOCATION.lat, DEMO_LOCATION.lng, true);
       return;
     }
 
@@ -106,23 +119,18 @@ export function createCurrentLocationRunner({
           !Number.isFinite(lng) ||
           (Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001)
         ) {
-          cachedCoords = { lat: DEMO_LOCATION.lat, lng: DEMO_LOCATION.lng, isDemo: true };
-          executeLocationExport(DEMO_LOCATION.lat, DEMO_LOCATION.lng, true);
+          promptDemoLocationExport(
+            '有効な座標を取得できませんでした。下のボタンからデモ地点（大阪府柏原市・安堂駅周辺）のサンプルPDFを作成できます。',
+          );
           return;
         }
         cachedCoords = { lat, lng, isDemo: false };
         executeLocationExport(lat, lng, false);
       },
       () => {
-        cachedCoords = { lat: DEMO_LOCATION.lat, lng: DEMO_LOCATION.lng, isDemo: true };
-        titleEl.textContent = 'デモ地点（安堂駅周辺）のハザードマップを生成中';
-        descEl.textContent =
-          '位置情報の取得が許可されなかったか失敗したため、デモ地点として大阪府柏原市・安堂駅周辺のハザードマップを作成します。';
-        updateProgress(
-          5,
-          `位置情報を取得できなかったため、デモ地点（${DEMO_LOCATION.name}）のハザードマップを生成します...`,
+        promptDemoLocationExport(
+          '位置情報の取得が許可されなかったかタイムアウトしました。ご自身の現在地と誤認しないよう自動保存は停止しています。下のボタンからデモ地点（大阪府柏原市・安堂駅周辺）のサンプルPDFを作成できます。',
         );
-        executeLocationExport(DEMO_LOCATION.lat, DEMO_LOCATION.lng, true);
       },
       { enableHighAccuracy: true, timeout: 12000 },
     );

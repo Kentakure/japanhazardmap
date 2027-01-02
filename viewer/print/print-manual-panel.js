@@ -90,7 +90,8 @@ export function mountPrintManualParamsPanel({
       await onTriggerExport();
     } else {
       const meta = buildReDownloadMeta({ ...manualCtrl.readValues(), auto: true });
-      window.location.assign(`${window.location.pathname}?${meta.query}`);
+      window.location.hash = meta.query;
+      window.location.reload();
     }
   });
 

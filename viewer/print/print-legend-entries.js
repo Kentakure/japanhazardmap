@@ -3,6 +3,7 @@
 import { resolveHazardStyle, resolveHazardJapaneseName } from '../map/hazard-styles.js';
 import { resolveCodeListStyleSpec } from '../adapters/ksj-codelist-styles.js';
 import { resolvePictogramSpriteSpec } from '../adapters/pictogram-sprite-expressions.js';
+import { resolveJshisFaultPaint, JSHIS_FAULT_PALETTES } from '../adapters/jshis-fault-styles.js';
 import { SPRITE_LEGEND_LABELS } from './print-legend-icons.js';
 import { formatSourceTagsSuffix } from './print-legend-source.js';
 
@@ -21,10 +22,22 @@ export function collectLegendEntries(
   const uniqueEntriesMap = new Map();
   const activeCodeListPalettes = new Map();
   const pictogramLayers = [];
+  const faultTraceLayers = [];
+  const faultPlaneLayers = [];
 
   for (const layer of activeLayers.values()) {
     if (resolvePictogramSpriteSpec(layer)) {
       pictogramLayers.push(layer);
+      continue;
+    }
+
+    const faultPaint = resolveJshisFaultPaint(layer);
+    if (faultPaint) {
+      if (faultPaint.subType === 'AF01') {
+        faultTraceLayers.push(layer);
+      } else if (faultPaint.subType === 'AF02') {
+        faultPlaneLayers.push(layer);
+      }
       continue;
     }
 
@@ -84,6 +97,43 @@ export function collectLegendEntries(
       if (textW > maxTextW) maxTextW = textW;
       entries.push({ kind: 'sprite', spriteId, label });
       addedPictoCount++;
+    }
+  }
+
+  // 活断層トレース線（AF01）
+  if (faultTraceLayers.length > 0) {
+    const sourceSuffix = formatSourceTagsSuffix(faultTraceLayers);
+    const groupHeaderLabel = `▼ 活断層トレース線${sourceSuffix}`;
+    const headerTextW = ctx.measureText(groupHeaderLabel).width;
+    if (headerTextW > maxTextW) maxTextW = headerTextW;
+    entries.push({ kind: 'groupHeader', label: groupHeaderLabel });
+
+    for (const item of JSHIS_FAULT_PALETTES.faultTrace.legendItems) {
+      const textW = swatchSize + gap + ctx.measureText(item.label).width;
+      if (textW > maxTextW) maxTextW = textW;
+      entries.push({
+        kind: 'line',
+        label: item.label,
+        lineColor: item.color,
+      });
+    }
+  }
+
+  // 震源断層面ポリゴン（AF02）
+  if (faultPlaneLayers.length > 0) {
+    const p = JSHIS_FAULT_PALETTES.faultPlane;
+    const sourceSuffix = formatSourceTagsSuffix(faultPlaneLayers);
+    for (const item of p.legendItems) {
+      const label = `${item.label}${sourceSuffix}`;
+      const textW = swatchSize + gap + ctx.measureText(label).width;
+      if (textW > maxTextW) maxTextW = textW;
+      entries.push({
+        kind: 'dashedSwatch',
+        label,
+        fillColor: item.color,
+        fillOpacity: p.fillOpacity,
+        lineColor: item.lineColor || p.polyLineColor,
+      });
     }
   }
 

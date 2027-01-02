@@ -30,7 +30,7 @@ export function createPrintFrameController({
   exportBtn,
   floatingExportBtn,
 }) {
-  let currentPaperKey = 'A3_P';
+  let currentPaperKey = 'A3_L';
 
   function syncControlsLayout() {
     const isDrawerCollapsed = drawerEl?.classList.contains('collapsed');
@@ -57,7 +57,7 @@ export function createPrintFrameController({
   }
 
   function updateFrameGeometry() {
-    const spec = PAPER_SPECS[currentPaperKey] || PAPER_SPECS.A3_P;
+    const spec = PAPER_SPECS[currentPaperKey] || PAPER_SPECS.A3_L;
     const isPortrait = spec.hMm >= spec.wMm;
 
     const maxW = Math.max(160, mainEl.clientWidth - 24);
@@ -134,6 +134,6 @@ export function createPrintFrameController({
 
   return {
     getCurrentPaperKey: () => currentPaperKey,
-    getCurrentPaperSpec: () => PAPER_SPECS[currentPaperKey] || PAPER_SPECS.A3_P,
+    getCurrentPaperSpec: () => PAPER_SPECS[currentPaperKey] || PAPER_SPECS.A3_L,
   };
 }

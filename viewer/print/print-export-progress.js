@@ -60,7 +60,7 @@ export function createExportProgressController({ mainEl, exportBtn, floatingExpo
         B5_P: 'B5 縦長 (182mm × 257mm)',
         B5_L: 'B5 横長 (257mm × 182mm)',
       };
-      const subText = paperMap[paperRadio?.value] || 'A3 縦長 (297mm × 420mm)';
+      const subText = paperMap[paperRadio?.value] || 'A3 横長 (420mm × 297mm)';
       const html = `<span class="export-btn-main">📥 枠内の地図をダウンロード</span><span class="export-btn-sub">${subText}</span>`;
       exportBtn.innerHTML = html;
       floatingExportBtn.innerHTML = html;

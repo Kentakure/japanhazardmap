@@ -2,6 +2,12 @@
 
 import { fieldLabelsByDataset, ALL_KSJ_FIELD_LABELS } from '../ksj_codelist_rules/rule_index.js';
 import { resolveKsjCodeValueLabel } from './ksj-code-values.js';
+import {
+  jshisRuleIndex,
+  jshisFieldLabelsByDataset,
+  ALL_JSHIS_FIELD_LABELS,
+  resolveJshisCodeValueLabel,
+} from '../jshis/jshis-rule-index.js';
 
 export const DISPLAY_MODES = [
   { id: 'code_ja', label: 'コード＋日本語 (N03_001（都道府県名）)' },
@@ -58,7 +64,7 @@ export class FieldDictionaryManager {
   }
 
   getDatasetTitle(datasetId) {
-    const entry = this.dictionary?.[datasetId];
+    const entry = this.dictionary?.[datasetId] || jshisRuleIndex?.[datasetId];
     if (!entry) return datasetId;
     const primary = entry.dataName?.[this.primaryLang] || entry.dataName?.ja || datasetId;
     const en = entry.dataName?.en;
@@ -78,7 +84,11 @@ export class FieldDictionaryManager {
     const fieldDef = this.dictionary?.[effectiveDs]?.fields?.[fieldCode];
     const embeddedAlias = layerId ? this.embeddedMetadataCache.get(layerId)?.[fieldCode] : null;
     const ruleLabel =
-      fieldLabelsByDataset?.[effectiveDs]?.[fieldCode] || ALL_KSJ_FIELD_LABELS?.[fieldCode] || '';
+      fieldLabelsByDataset?.[effectiveDs]?.[fieldCode] ||
+      jshisFieldLabelsByDataset?.[effectiveDs]?.[fieldCode] ||
+      ALL_KSJ_FIELD_LABELS?.[fieldCode] ||
+      ALL_JSHIS_FIELD_LABELS?.[fieldCode] ||
+      '';
 
     const jaLabel =
       fieldDef?.ja ||
@@ -125,7 +135,9 @@ export class FieldDictionaryManager {
       }
     }
 
-    const builtinLabel = resolveKsjCodeValueLabel(fieldCode, strVal);
+    const builtinLabel =
+      resolveKsjCodeValueLabel(fieldCode, strVal) ||
+      resolveJshisCodeValueLabel(effectiveDs, fieldCode, strVal);
     if (builtinLabel) {
       return `${strVal}（${builtinLabel}）`;
     }

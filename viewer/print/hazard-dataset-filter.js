@@ -2,11 +2,13 @@
 
 export const DATASET_GROUP_ALIASES = {
   ALL: ['*'],
-  FLOOD: ['A31A_20', 'A53', 'A40', 'A49', 'A51'],
+  FLOOD: ['A31A_20', 'A31A_41', 'A31A_42', 'A53', 'A40', 'A49', 'A51'],
   LANDSLIDE: ['A33', 'A46', 'A47', 'A52', 'A54', 'A56'],
-  RIVER: ['A31A_20', 'A53', 'A51'],
+  RIVER: ['A31A_20', 'A31A_41', 'A31A_42', 'A53', 'A51'],
   TORNADO: ['A30B'],
   VOLCANO: ['VOLCANICEVACUATIONRELATEDFACILITIES'],
+  FAULT: ['AF01', 'AF02'],
+  EARTHQUAKE: ['AF01', 'AF02'],
 };
 
 const EVAC_RE =
@@ -79,6 +81,16 @@ function matchesSingleToken(item, tokenKey) {
   if (tokenKey === 'VOLCANICEVACUATIONRELATEDFACILITIES') {
     return dsId === tokenKey || /VolcanicEvacuationRelatedFacilities/i.test(token);
   }
+  if (tokenKey === 'AF01') {
+    return (
+      dsId === 'AF01' || /(?:^|[^A-Za-z0-9])AF01(?:[^A-Za-z0-9]|$)|active_fault_trace/i.test(token)
+    );
+  }
+  if (tokenKey === 'AF02') {
+    return (
+      dsId === 'AF02' || /(?:^|[^A-Za-z0-9])AF02(?:[^A-Za-z0-9]|$)|active_fault_plane/i.test(token)
+    );
+  }
   return dsId === tokenKey;
 }
 
@@ -88,6 +100,12 @@ function getLayerShareCode(layer) {
     .toUpperCase();
   const token = getLayerToken(layer);
   if (/AppearancePoint_Gust|DisappearancePoint_Gust/i.test(token)) return 'A30B';
+  if (id === 'AF01' || /(?:^|[^A-Za-z0-9])AF01(?:[^A-Za-z0-9]|$)|active_fault_trace/i.test(token)) {
+    return 'AF01';
+  }
+  if (id === 'AF02' || /(?:^|[^A-Za-z0-9])AF02(?:[^A-Za-z0-9]|$)|active_fault_plane/i.test(token)) {
+    return 'AF02';
+  }
   if (id === 'A31A') {
     const sub = getA31aScenarioCode(layer);
     return sub && sub !== '20' ? `A31A_${sub}` : 'A31A';
@@ -145,7 +163,7 @@ export function selectRepresentativeHazardLayers(candidates, allowedDatasets = n
 
     if (dsId === 'A31A') {
       const sub = getA31aScenarioCode(item);
-      return sub === '20' || sub === null;
+      return sub === '20' || sub === '41' || sub === '42' || sub === null;
     }
     if (dsId === 'A53') {
       if (hasA31a20) return false;

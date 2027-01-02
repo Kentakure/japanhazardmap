@@ -29,6 +29,7 @@ export async function renderPrintFrameToCanvas({
   drawLegend,
   drawCenterPin = true,
   isDemoLocation = false,
+  tileLoadWarning = false,
   activeLayers,
   qrImage = null,
   visibleSpriteIds = null,
@@ -73,13 +74,15 @@ export async function renderPrintFrameToCanvas({
       : activeLayers;
 
   const legendBounds =
-    drawLegend && (layersForLegend.size > 0 || drawCenterPin)
+    (drawLegend || tileLoadWarning) &&
+    (layersForLegend.size > 0 || drawCenterPin || tileLoadWarning)
       ? drawActiveLayersLegend(ctx, outW, outH, layersForLegend, safeMargin, {
           visibleSpriteIds,
           visibleCodeListRanks,
           spriteBundle,
           drawCenterPin,
           isDemoLocation,
+          tileLoadWarning,
         })
       : null;
 
